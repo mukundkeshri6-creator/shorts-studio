@@ -1,0 +1,41 @@
+{
+  "title": "What Happens If You Swallow Gum?",
+  "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+  "model_id": "eleven_multilingual_v2",
+  "style": "stylized 3D animation, realistic CGI render, soft cinematic lighting, shallow depth of field, highly detailed, vertical 9:16 frame",
+  "music": "",
+  "music_volume": 0.12,
+  "scenes": [
+    {
+      "narration": "This is what happens if you swallow gum.",
+      "visual": "close-up of a young man about to swallow a pink piece of chewing gum, worried face",
+      "motion": "slow push-in on his face as he gulps"
+    },
+    {
+      "narration": "The gum slides down your esophagus and lands in your stomach.",
+      "visual": "cutaway x-ray view of a human throat, a pink gum ball sliding down the esophagus",
+      "motion": "camera follows the gum downward"
+    },
+    {
+      "narration": "Your stomach acid gets to work, but it can't break down the gum base.",
+      "visual": "inside a glowing stomach, green acid bubbling around an intact pink gum ball",
+      "motion": "bubbles rise, gum stays whole, slow orbit"
+    },
+    {
+      "narration": "So it simply keeps moving through your intestines.",
+      "visual": "the pink gum ball travelling through winding intestines, cutaway anatomy view",
+      "motion": "tracking shot along the intestines"
+    },
+    {
+      "narration": "And a few days later, it leaves your body completely.",
+      "visual": "the same young man smiling with relief, giving a thumbs up",
+      "motion": "slow pull-back"
+    },
+    {
+      "narration": "So no, it doesn't stay in you for seven years.",
+      "visual": "a calendar with seven years crossed out with a big red X",
+      "motion": "red X stamps onto the calendar",
+      "sfx": ""
+    }
+  ]
+}

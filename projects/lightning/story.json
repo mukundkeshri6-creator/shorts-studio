@@ -1,0 +1,65 @@
+﻿{
+    "title":  "What Happens If You Get Struck By Lightning?",
+    "voice_id":  "JBFqnCBsd6RMkjVDRZzb",
+    "model_id":  "eleven_multilingual_v2",
+    "style":  "stylized 3D animation, realistic CGI render, dramatic stormy lighting, shallow depth of field, highly detailed, vertical 9:16 frame",
+    "music":  "",
+    "music_volume":  0.12,
+    "scenes":  [
+                   {
+                       "narration":  "This is what happens if you get struck by lightning.",
+                       "visual":  "a young man in a red hoodie standing alone in an open field under a dark storm sky, a lightning bolt hitting him from above",
+                       "motion":  "freeze-frame as the bolt touches his head, camera slowly circles him",
+                       "animate":  true
+                   },
+                   {
+                       "narration":  "In a split second, the bolt heats the air around you to about thirty thousand degrees.",
+                       "visual":  "extreme close-up of the white-hot lightning channel beside the man in the red hoodie, air glowing and rippling",
+                       "motion":  "slow motion, heat shimmer pulses outward",
+                       "animate":  false
+                   },
+                   {
+                       "narration":  "That\u0027s around five times hotter than the surface of the sun.",
+                       "visual":  "split screen: the glowing lightning bolt on the left, the surface of the sun on the right, a scale showing the bolt is far hotter",
+                       "motion":  "the lightning side flares brighter as the scale tips",
+                       "animate":  false
+                   },
+                   {
+                       "narration":  "Most of the current races over your skin instead of through you.",
+                       "visual":  "the man in the red hoodie with glowing blue electricity flowing across the surface of his skin and clothes, cutaway glow effect",
+                       "motion":  "electric streams ripple down from his head to his feet",
+                       "animate":  true
+                   },
+                   {
+                       "narration":  "The sweat on your body turns to steam so fast it can blast off your shoes.",
+                       "visual":  "the man\u0027s sneakers bursting off his feet in a puff of steam, smoke rising from his socks",
+                       "motion":  "shoes fly away in slow motion",
+                       "animate":  true
+                   },
+                   {
+                       "narration":  "Your heart can stop, and the thunder can burst your eardrums.",
+                       "visual":  "x-ray cutaway of the man\u0027s chest, the heart freezing mid-beat, shockwave rings hitting his ears",
+                       "motion":  "the heart jolts and stops, shockwave ripples outward",
+                       "animate":  false
+                   },
+                   {
+                       "narration":  "Hours later, fern-shaped red patterns can bloom across your skin.",
+                       "visual":  "close-up of the man\u0027s arm covered in a red branching fern-like Lichtenberg figure pattern",
+                       "motion":  "the red branches slowly spread across the skin",
+                       "animate":  false
+                   },
+                   {
+                       "narration":  "But here\u0027s the crazy part.",
+                       "visual":  "the man in the red hoodie lying on the wet grass, eyes closed, rain falling",
+                       "motion":  "camera slowly lowers toward his face",
+                       "animate":  false
+                   },
+                   {
+                       "narration":  "About nine out of ten people actually survive.",
+                       "visual":  "the man in the red hoodie sitting up on the grass, hair sticking straight up, shoes missing, looking shocked but alive",
+                       "motion":  "he blinks, his hair crackles with tiny sparks",
+                       "sfx":  "",
+                       "animate":  true
+                   }
+               ]
+}
