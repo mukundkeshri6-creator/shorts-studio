@@ -1,0 +1,38 @@
+name: voice
+# Makes the ElevenLabs narration + word timings for a project and commits them,
+# so the shot lengths follow the real voice. Needs the repo secret ELEVENLABS_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Project folder name under projects/
+        default: lightning-3d
+      placeholder:
+        description: "true = silent estimated voice (no ElevenLabs credits)"
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Generate voice
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          if [ "${{ inputs.placeholder }}" = "true" ]; then
+            python3 pipeline.py voice "${{ inputs.project }}" --placeholder
+          else
+            python3 pipeline.py voice "${{ inputs.project }}"
+          fi
+      - name: Commit voice + timing
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "projects/${{ inputs.project }}/build/voice.mp3" "projects/${{ inputs.project }}/build/timing.json"
+          git commit -m "Voice + timing for ${{ inputs.project }}" || echo "no change"
+          git push

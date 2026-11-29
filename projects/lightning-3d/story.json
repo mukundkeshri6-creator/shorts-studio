@@ -1,0 +1,64 @@
+{
+  "title": "What Happens If You Get Struck By Lightning?",
+  "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+  "model_id": "eleven_multilingual_v2",
+  "style": "",
+  "music": "",
+  "music_volume": 0.1,
+  "scenes": [
+    {
+      "narration": "This is what happens if you get struck by lightning."
+    },
+    {
+      "narration": "You're crossing an open field when a storm rolls in."
+    },
+    {
+      "narration": "The hair on your head starts to stand up."
+    },
+    {
+      "narration": "Then, in less than a millisecond, a bolt carrying around thirty thousand amps hits the top of your head."
+    },
+    {
+      "narration": "The air around it instantly heats to fifty thousand degrees Fahrenheit."
+    },
+    {
+      "narration": "That's five times hotter than the surface of the sun."
+    },
+    {
+      "narration": "But most of the current doesn't go through you."
+    },
+    {
+      "narration": "It races across the outside of your wet skin."
+    },
+    {
+      "narration": "This is called flashover."
+    },
+    {
+      "narration": "Your sweat and the rain turn into steam so fast, they can blast your shoes right off your feet."
+    },
+    {
+      "narration": "But here's the problem."
+    },
+    {
+      "narration": "The part that does get inside hits your heart, and it can stop beating."
+    },
+    {
+      "narration": "At the same moment, the thunder can burst your eardrums."
+    },
+    {
+      "narration": "You collapse."
+    },
+    {
+      "narration": "Within an hour, red, fern-shaped patterns spread across your skin, mapping where the electricity flowed."
+    },
+    {
+      "narration": "They fade in a day or two."
+    },
+    {
+      "narration": "And the strangest part?"
+    },
+    {
+      "narration": "About nine out of ten people struck by lightning survive."
+    }
+  ]
+}
