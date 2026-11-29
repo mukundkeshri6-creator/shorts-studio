@@ -468,7 +468,7 @@ def s10():  # Your sweat and the rain turn into steam so fast, they can blast yo
     steam.use_nodes = True
     nt = steam.node_tree
     nt.nodes.remove(nt.nodes["Principled BSDF"])
-    vol = nt.nodes.new("ShaderNodePrincipledVolume")
+    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
     vol.inputs["Color"].default_value = (0.92, 0.94, 0.97, 1)
     nz = nt.nodes.new("ShaderNodeTexNoise")
     nz.inputs["Scale"].default_value = 4.0
