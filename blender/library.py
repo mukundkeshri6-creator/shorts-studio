@@ -137,6 +137,7 @@ def fit_to(objs, center=(0, 0, 0), size=1.0):
         o.parent = root
         o.matrix_parent_inverse = root.matrix_world.inverted()
         o.matrix_world = mw
+    print(f"[fit] bounds {tuple(round(v, 3) for v in lo)} .. {tuple(round(v, 3) for v in hi)} scale {s:.4f}")
     root.scale = (s, s, s)
     root.location = center
     bpy.context.view_layer.update()
