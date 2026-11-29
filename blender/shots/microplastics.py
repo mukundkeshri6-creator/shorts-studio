@@ -199,8 +199,11 @@ BRAIN_PARTS = ["gyrus", "lobule", "cuneus", "insula", "pole", "cerebell", "vermi
 
 
 def brain(size=1.0, center=(0, 0, 0)):
-    return load_organ("NervousSystem", BRAIN_PARTS, size, center, (0.85, 0.58, 0.58), exact=False,
-                      skip=("tract", "nerve", "nucleus", "fasciculus", "lemniscus", "peduncle"))
+    root, objs, m = load_organ("NervousSystem", BRAIN_PARTS, size, center, (0.85, 0.58, 0.58), exact=False,
+                               skip=("tract", "nerve", "nucleus", "fasciculus", "lemniscus", "peduncle"))
+    if root:
+        root.rotation_euler.z = math.radians(90)  # side view reads as "brain"
+    return root, objs, m
 
 
 def push(cam, a, b, look_a, look_b, lens=40, lens_b=None):
@@ -210,7 +213,8 @@ def push(cam, a, b, look_a, look_b, lens=40, lens_b=None):
 
 
 def num(cam, text, at=0.25, color=(1.0, 0.85, 0.25), height=0.62, size=0.075):
-    return label(cam, text, max(F0 + 1, int(N * at)), dist=2.0, height=height, size=size, color=color)
+    cam.data.clip_start = 0.005
+    return label(cam, text, max(F0 + 1, int(N * at)), dist=0.12, height=height, size=size, color=color)
 
 
 def dof(cam, dist, fstop=2.8):
@@ -553,9 +557,9 @@ def brain_hook():
     studio()
     root, objs, m = brain(1.0)
     specks((0, 0, 0), 0.9, n=260, radius=0.006, shape="ball", spin=0.3)
-    root.rotation_euler.z = math.radians(-30)
+    root.rotation_euler.z = math.radians(60)
     root.keyframe_insert("rotation_euler", frame=F0)
-    root.rotation_euler.z = math.radians(10)
+    root.rotation_euler.z = math.radians(100)
     root.keyframe_insert("rotation_euler", frame=F1)
     cam = camera("Cam", lens=40)
     push(cam, (0.3, -3.4, 0.4), (0.15, -2.2, 0.2), (0, 0, 0), (0, 0, 0))
@@ -789,7 +793,14 @@ def artery_scene():
     # artery cut open lengthwise: a half-pipe with a plaque lump inside
     pts = [(x * 0.5, 0, 0.08 * math.sin(x)) for x in range(-5, 6)]
     art = tube(pts, 0.32, "Artery", (0.6, 0.06, 0.08))
-    art.data.bevel_factor_start = 0.0
+    am = art.data.materials[0]
+    b = am.node_tree.nodes["Principled BSDF"]
+    b.inputs["Alpha"].default_value = 0.28
+    for attr, val in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+        try:
+            setattr(am, attr, val)
+        except Exception:
+            pass
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.3, location=(0.1, 0, 0), segments=48, ring_count=24)
     plaque = bpy.context.object
     plaque.scale = (1.8, 1.0, 0.9)
@@ -969,12 +980,13 @@ def credit_card_shot():
     table(-0.002)
     plate((0, 0, 0))
     card = credit_card((0, 0, 0.3))
+    card.scale = (1.4, 1.4, 1.4)
     card.keyframe_insert("location", frame=F0)
-    card.location = (0, 0, 0.01)
+    card.location = (0, 0, 0.02)
     card.keyframe_insert("location", frame=F0 + 10)
     cam = camera("Cam", lens=45)
     push(cam, (0, -0.55, 0.45), (0, -0.45, 0.35), (0, 0, 0.0), (0, 0, 0.0))
-    num(cam, "OVERESTIMATE ✗", 0.5, (1.0, 0.35, 0.3))
+    num(cam, "BIG OVERESTIMATE", 0.5, (1.0, 0.35, 0.3))
 
 
 def lab_burn():
