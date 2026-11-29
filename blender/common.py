@@ -255,6 +255,40 @@ def key_pose(rig, frame, pose_fn):
 
 # ------------------------------------------------------------------ environment
 def storm_field(seed=4):
+    """Night storm field: Poly Haven grass ground, sky and pine trees; falls back to the procedural set."""
+    try:
+        return storm_field_ph(seed)
+    except Exception:
+        traceback.print_exc()
+        print("[polyhaven] failed, using procedural field")
+        return storm_field_procedural(seed)
+
+
+def storm_field_ph(seed=4):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from polyhaven import ph_hdri, ph_material, ph_model, ph_place
+    world = ph_hdri("kloppenheim_07_puresky", "2k", strength=1.0, tint=(0.55, 0.62, 0.85))
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
+    ground = bpy.context.object
+    gm = ph_material("sparse_grass", "1k", scale=400 / 2.5, name="Grass")
+    b = gm.node_tree.nodes["Principled BSDF"]
+    b.inputs["Specular IOR Level"].default_value = 0.7  # wet
+    ground.data.materials.append(gm)
+    rnd = random.Random(seed)
+    pine = ph_model("pine_tree_01", "1k")
+    for _ in range(45):
+        ph_place(pine, (rnd.uniform(-60, 60), rnd.uniform(22, 70), 0), rnd.uniform(0, 6.28), rnd.uniform(0.8, 1.4))
+    grass = ph_model("grass_medium_01", "1k")
+    for _ in range(260):  # clumps around the hero, none right on his feet
+        x, y = rnd.uniform(-9, 9), rnd.uniform(-6, 9)
+        if abs(x) < 0.7 and -0.6 < y < 2.2:  # where he stands and lies
+            continue
+        ph_place(grass, (x, y, 0), rnd.uniform(0, 6.28), rnd.uniform(0.7, 1.3))
+    print("[polyhaven] storm field ready")
+    return world
+
+
+def storm_field_procedural(seed=4):
     bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
     ground = bpy.context.object
     gm = bpy.data.materials.new("Grass")

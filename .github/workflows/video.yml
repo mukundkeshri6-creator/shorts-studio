@@ -26,6 +26,12 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/phcache
+          key: polyhaven-${{ hashFiles('blender/polyhaven.py') }}
+      - name: Poly Haven assets (download once, cached)
+        run: python3 blender/polyhaven.py prefetch
       - id: m
         run: |
           m=$(python3 blender/plan.py "${{ inputs.project }}" "${{ inputs.mode }}" "${{ inputs.shots }}")
@@ -47,6 +53,10 @@ jobs:
         with:
           path: ~/cache
           key: blender45-mhassets-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/phcache
+          key: polyhaven-${{ hashFiles('blender/polyhaven.py') }}
       - run: bash blender/setup.sh
       - name: Render
         run: |
