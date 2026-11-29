@@ -267,7 +267,7 @@ def storm_field(seed=4):
 def storm_field_ph(seed=4):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from polyhaven import ph_hdri, ph_material, ph_model, ph_place
-    world = ph_hdri("kloppenheim_07_puresky", "2k", strength=1.0, tint=(0.13, 0.15, 0.22))
+    world = ph_hdri("kloofendal_overcast_puresky", "2k", strength=1.0, tint=(0.62, 0.64, 0.7))
     bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
     ground = bpy.context.object
     gm = ph_material("sparse_grass", "1k", scale=400 / 2.5, name="Grass")
@@ -501,13 +501,13 @@ def lights(head_z):
     flash.shadow_soft_size = 0.3
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(60), 0, math.radians(30)))
     moon = bpy.context.object.data
-    moon.energy = 0.6
-    moon.color = (0.6, 0.7, 1.0)
+    moon.energy = 1.6  # soft daylight through storm clouds
+    moon.color = (0.95, 0.96, 1.0)
     bpy.ops.object.light_add(type="AREA", location=(-3, -4, 3))
     fill = bpy.context.object
-    fill.data.energy = 150
+    fill.data.energy = 120
     fill.data.size = 4
-    fill.data.color = (0.5, 0.6, 1.0)
+    fill.data.color = (0.85, 0.9, 1.0)
     fill.rotation_euler = (math.radians(60), 0, math.radians(-35))
     return flash, moon
 

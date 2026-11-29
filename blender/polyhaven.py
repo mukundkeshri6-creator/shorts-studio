@@ -18,6 +18,7 @@ UA = {"User-Agent": "shorts-studio-renderer/1.0"}
 # everything the shot scripts use: (kind, id, resolution). Add new ones here so CI prefetches them once.
 ASSETS = [
     ("hdri", "kloppenheim_07_puresky", "2k"),
+    ("hdri", "kloofendal_overcast_puresky", "2k"),
     ("texture", "sparse_grass", "1k"),
     ("model", "pine_tree_01", "1k"),
     ("model", "grass_medium_01", "1k"),
