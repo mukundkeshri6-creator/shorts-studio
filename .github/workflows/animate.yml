@@ -77,7 +77,7 @@ jobs:
           merge-multiple: true
       - name: Make MP4
         run: |
-          sudo apt-get install -y -qq ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           first=$(ls frames/*.png | head -1 | grep -o '[0-9]\{4\}\.png' | cut -c1-4)
           prefix=$(basename "$(ls frames/*.png | head -1)" | sed 's/_[0-9]\{4\}\.png//')
           mkdir -p out
