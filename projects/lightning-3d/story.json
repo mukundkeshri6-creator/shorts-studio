@@ -3,64 +3,245 @@
   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
   "model_id": "eleven_multilingual_v2",
   "style": "",
-  "music": "",
-  "music_volume": 0.1,
+  "music": "assets/sfx/music.wav",
+  "music_volume": 0.13,
   "scenes": [
     {
-      "narration": "This is what happens if you get struck by lightning."
+      "narration": "This is what happens if you get struck by lightning.",
+      "sfx": [
+        {
+          "file": "assets/sfx/crack.wav",
+          "t": 0.42,
+          "vol": 0.95
+        },
+        {
+          "file": "assets/sfx/zap.wav",
+          "t": 0.5,
+          "vol": 0.45
+        }
+      ]
     },
     {
-      "narration": "You're crossing an open field when a storm rolls in."
+      "narration": "You're crossing an open field when a storm rolls in.",
+      "sfx": [
+        {
+          "file": "assets/sfx/thunder_far.wav",
+          "frac": 0.55,
+          "vol": 0.6
+        }
+      ]
     },
     {
-      "narration": "The hair on your head starts to stand up."
+      "narration": "The hair on your head starts to stand up.",
+      "sfx": [
+        {
+          "file": "assets/sfx/crackle.wav",
+          "frac": 0.45,
+          "vol": 0.25
+        }
+      ]
     },
     {
-      "narration": "Then, in less than a millisecond, a bolt carrying around thirty thousand amps hits the top of your head."
+      "narration": "Then, in less than a millisecond, a bolt carrying around thirty thousand amps hits the top of your head.",
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh_down.wav",
+          "t": 2.19,
+          "vol": 0.5
+        },
+        {
+          "file": "assets/sfx/crack.wav",
+          "frac": 0.55,
+          "vol": 1.0
+        },
+        {
+          "file": "assets/sfx/zap.wav",
+          "frac": 0.6,
+          "vol": 0.5
+        }
+      ]
     },
     {
-      "narration": "The air around it instantly heats to fifty thousand degrees Fahrenheit."
+      "narration": "The air around it instantly heats to fifty thousand degrees Fahrenheit.",
+      "sfx": [
+        {
+          "file": "assets/sfx/zap.wav",
+          "t": 0.0,
+          "vol": 0.35
+        },
+        {
+          "file": "assets/sfx/whoosh.wav",
+          "frac": 0.4,
+          "vol": 0.5
+        }
+      ]
     },
     {
-      "narration": "That's five times hotter than the surface of the sun."
+      "narration": "That's five times hotter than the surface of the sun.",
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh.wav",
+          "frac": 0.3,
+          "vol": 0.5
+        },
+        {
+          "file": "assets/sfx/crack.wav",
+          "frac": 0.42,
+          "vol": 0.45
+        }
+      ]
     },
     {
-      "narration": "But most of the current doesn't go through you."
+      "narration": "But most of the current doesn't go through you.",
+      "sfx": [
+        {
+          "file": "assets/sfx/crackle.wav",
+          "t": 0.0,
+          "vol": 0.55
+        }
+      ]
     },
     {
-      "narration": "It races across the outside of your wet skin."
+      "narration": "It races across the outside of your wet skin.",
+      "sfx": [
+        {
+          "file": "assets/sfx/crackle.wav",
+          "t": 0.0,
+          "vol": 0.55
+        }
+      ]
     },
     {
-      "narration": "This is called flashover."
+      "narration": "This is called flashover.",
+      "sfx": [
+        {
+          "file": "assets/sfx/crackle.wav",
+          "t": 0.0,
+          "vol": 0.4
+        },
+        {
+          "file": "assets/sfx/whoosh.wav",
+          "t": 0.0,
+          "vol": 0.45
+        }
+      ]
     },
     {
-      "narration": "Your sweat and the rain turn into steam so fast, they can blast your shoes right off your feet."
+      "narration": "Your sweat and the rain turn into steam so fast, they can blast your shoes right off your feet.",
+      "sfx": [
+        {
+          "file": "assets/sfx/crackle.wav",
+          "t": 0.0,
+          "vol": 0.35
+        },
+        {
+          "file": "assets/sfx/hiss_pop.wav",
+          "frac": 0.49,
+          "vol": 0.8
+        }
+      ]
     },
     {
-      "narration": "But here's the problem."
+      "narration": "But here's the problem.",
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh_down.wav",
+          "t": 0.2,
+          "vol": 0.55
+        }
+      ]
     },
     {
-      "narration": "The part that does get inside hits your heart, and it can stop beating."
+      "narration": "The part that does get inside hits your heart, and it can stop beating.",
+      "sfx": [
+        {
+          "file": "assets/sfx/heartbeat_stop.wav",
+          "t": 0.0,
+          "vol": 0.8
+        }
+      ]
     },
     {
-      "narration": "At the same moment, the thunder can burst your eardrums."
+      "narration": "At the same moment, the thunder can burst your eardrums.",
+      "sfx": [
+        {
+          "file": "assets/sfx/boom_ring.wav",
+          "frac": 0.48,
+          "vol": 0.95
+        }
+      ]
     },
     {
-      "narration": "You collapse."
+      "narration": "You collapse.",
+      "sfx": [
+        {
+          "file": "assets/sfx/thud.wav",
+          "t": 0.72,
+          "vol": 0.9
+        }
+      ]
     },
     {
-      "narration": "Within an hour, red, fern-shaped patterns spread across your skin, mapping where the electricity flowed."
+      "narration": "Within an hour, red, fern-shaped patterns spread across your skin, mapping where the electricity flowed.",
+      "sfx": [
+        {
+          "file": "assets/sfx/shimmer.wav",
+          "t": 0.0,
+          "vol": 0.35
+        }
+      ]
     },
     {
-      "narration": "They fade in a day or two."
+      "narration": "They fade in a day or two.",
+      "sfx": []
     },
     {
-      "narration": "And the strangest part?"
+      "narration": "And the strangest part?",
+      "sfx": [
+        {
+          "file": "assets/sfx/thunder_far.wav",
+          "t": 0.0,
+          "vol": 0.35
+        }
+      ]
     },
     {
-      "narration": "About nine out of ten people struck by lightning survive."
+      "narration": "About nine out of ten people struck by lightning survive.",
+      "sfx": [
+        {
+          "file": "assets/sfx/chime.wav",
+          "t": 1.7,
+          "vol": 0.55
+        }
+      ]
     }
   ],
   "edge_rate": "+30%",
-  "edge_voice": "en-US-ChristopherNeural"
+  "edge_voice": "en-US-ChristopherNeural",
+  "ambience": [
+    {
+      "file": "assets/sfx/rain.wav",
+      "from": 1,
+      "to": 5,
+      "vol": 0.16
+    },
+    {
+      "file": "assets/sfx/rain.wav",
+      "from": 7,
+      "to": 11,
+      "vol": 0.16
+    },
+    {
+      "file": "assets/sfx/rain.wav",
+      "from": 13,
+      "to": 14,
+      "vol": 0.16
+    },
+    {
+      "file": "assets/sfx/rain.wav",
+      "from": 17,
+      "to": 18,
+      "vol": 0.16
+    }
+  ]
 }

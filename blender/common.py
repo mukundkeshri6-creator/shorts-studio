@@ -121,6 +121,97 @@ def head_top(human):
     return max((human.matrix_world @ v.co).z for v in human.data.vertices)
 
 
+# ------------------------------------------------------------------ face expressions
+# MakeHuman's expression unit targets (shipped inside MPFB) loaded as shape keys. Each gets an
+# ARKit face-unit name, only so MPFB's FaceService copies it onto eyelashes, eyebrows and teeth.
+FACE_UNITS = {
+    "blink_l": ("eye-left-closure", "eyeBlinkLeft"), "blink_r": ("eye-right-closure", "eyeBlinkRight"),
+    "wide_l": ("eye-left-opened-up", "eyeWideLeft"), "wide_r": ("eye-right-opened-up", "eyeWideRight"),
+    "squint_l": ("eye-left-slit", "eyeSquintLeft"), "squint_r": ("eye-right-slit", "eyeSquintRight"),
+    "brow_down_l": ("eyebrows-left-down", "browDownLeft"), "brow_down_r": ("eyebrows-right-down", "browDownRight"),
+    "brow_in_l": ("eyebrows-left-inner-up", "browInnerUp"), "brow_in_r": ("eyebrows-right-inner-up", "cheekPuff"),
+    "brow_up_l": ("eyebrows-left-up", "browOuterUpLeft"), "brow_up_r": ("eyebrows-right-up", "browOuterUpRight"),
+    "jaw": ("mouth-open", "jawOpen"),
+    "grimace": ("mouth-retraction", "mouthStretchLeft"),
+    "smile": ("mouth-corner-puller", "mouthSmileLeft"),
+    "frown": ("mouth-depression", "mouthFrownLeft"),
+    "press": ("mouth-compression", "mouthPressLeft"),
+    "sneer_l": ("nose-left-elevation", "noseSneerLeft"), "sneer_r": ("nose-right-elevation", "noseSneerRight"),
+    "neck": ("neck-platysma", "mouthShrugLower"),
+}
+
+
+def _both(name, v):
+    return {f"{name}_l": v, f"{name}_r": v}
+
+
+EXPRESSIONS = {
+    "calm": {},
+    "worried": {**_both("brow_in", 0.9), **_both("wide", 0.25), "frown": 0.35, "press": 0.3},
+    "surprise": {**_both("wide", 1.0), **_both("brow_up", 1.0), **_both("brow_in", 0.4), "jaw": 0.45},
+    "pain": {**_both("blink", 0.85), **_both("brow_down", 0.9), **_both("sneer", 0.7), "grimace": 1.0,
+             "jaw": 0.25, "neck": 0.8},
+    "scream": {**_both("squint", 0.7), **_both("brow_in", 0.9), **_both("brow_down", 0.4), "jaw": 1.0,
+               "grimace": 0.6, "neck": 1.0},
+    "out": {**_both("blink", 1.0), "jaw": 0.18},
+    "relief": {"smile": 0.9, **_both("squint", 0.3), **_both("brow_up", 0.35), "jaw": 0.1},
+}
+
+
+class Face:
+    """face = Face(human); face.key(frame, "pain"); face.blink(frame). Silently does nothing if targets are missing."""
+
+    def __init__(self, human):
+        self.human, self.keys, self.cur = human, {}, {}
+        ts_mod = next(m for n, m in sys.modules.items() if n.endswith("mpfb.services.targetservice"))
+        base = os.path.join(os.path.dirname(os.path.dirname(ts_mod.__file__)), "data", "targets", "expression", "units")
+        folder = os.path.join(base, "caucasian")
+        if not os.path.isdir(folder):
+            print("[face] no expression targets at", folder)
+            return
+        if not human.data.shape_keys:
+            human.shape_key_add(name="Basis", from_mix=False)
+        for unit, (fname, key) in FACE_UNITS.items():
+            p = os.path.join(folder, fname + ".target.gz")
+            if os.path.exists(p):
+                try:
+                    TargetService.load_target(human, p, weight=0.0, name=key)
+                    self.keys[unit] = key
+                except Exception:
+                    traceback.print_exc()
+        try:  # copy the shapes onto lashes / brows / teeth so they move with the face
+            mpfb("mpfb.services.faceservice", "FaceService").interpolate_targets(human)
+        except Exception:
+            traceback.print_exc()
+        root = human.parent or human
+        self.meshes = [o for o in [human] + list(root.children_recursive)
+                       if o.type == "MESH" and o.data.shape_keys]
+        print(f"[face] {len(self.keys)} units on {[o.name for o in self.meshes]}")
+
+    def _set(self, frame, values):
+        for unit, key in self.keys.items():
+            v = values.get(unit, 0.0)
+            for o in self.meshes:
+                kb = o.data.shape_keys.key_blocks.get(key)
+                if kb:
+                    kb.value = v
+                    kb.keyframe_insert("value", frame=frame)
+
+    def key(self, frame, expr, amount=1.0, mix=None):
+        vals = {u: v * amount for u, v in EXPRESSIONS[expr].items()}
+        for u, v in (mix or {}).items():
+            vals[u] = v
+        self.cur = vals
+        self._set(frame, vals)
+
+    def blink(self, frame):
+        base = dict(self.cur)
+        shut = dict(base, blink_l=1.0, blink_r=1.0)
+        self._set(frame - 2, base)
+        self._set(frame, shut)
+        self._set(frame + 3, base)
+
+
 # ------------------------------------------------------------------ posing (world-space, keyframeable)
 def bone(rig, *names):
     for n in names:

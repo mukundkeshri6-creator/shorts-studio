@@ -78,6 +78,8 @@ jobs:
           path: frames
           merge-multiple: true
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: Sound effects + music (synthesized)
+        run: pip install -q numpy && python3 tools/sfx.py
       - name: Preview sheet
         if: inputs.mode == 'preview'
         run: |

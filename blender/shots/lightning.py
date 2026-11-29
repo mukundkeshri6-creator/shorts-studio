@@ -86,7 +86,9 @@ def shake_pose(rig, f0, f1, step=2, amount=1.0):
 
 def hero_scene(rain_area=(-6, 6, -3, 6), trees=True):
     clear()
+    global FACE
     human, rig = build_hero()
+    FACE = Face(human)
     hz = head_top(human)
     storm_field() if trees else None
     r = rain(area=rain_area)
@@ -211,6 +213,12 @@ def s01():  # This is what happens if you get struck by lightning.
     key_pose(rig, strike - 1, idle)
     shake_pose(rig, strike, strike + 14)
     key_pose(rig, F1, jolt(99))
+    FACE.key(F0, "calm")
+    FACE.blink(6)
+    FACE.key(strike - 1, "calm")
+    FACE.key(strike + 1, "pain")
+    FACE.key(strike + 8, "scream")
+    FACE.key(F1, "pain")
     key_visible(bolt, [(strike, strike + 3), (strike + 5, strike + 8), (strike + 10, strike + 11)])
     key_value(flash, "energy", [(F0, 0), (strike - 1, 0), (strike, 900), (strike + 1, 250), (strike + 2, 800),
                                 (strike + 5, 700), (strike + 7, 200), (strike + 10, 500), (strike + 13, 80),
@@ -259,6 +267,10 @@ def s02():  # You're crossing an open field when a storm rolls in.
     bg = scene.world.node_tree.nodes["Background"].inputs["Strength"]
     key_value(bg, "default_value", [(F0, 1.7), (F1, 0.9)], idblock=scene.world.node_tree, interp="LINEAR")
     key_value(bg, "default_value", [(int(N * 0.6), 2.8), (int(N * 0.6) + 1, 1.1)], idblock=scene.world.node_tree)
+    FACE.key(F0, "worried", 0.6)
+    for b in range(F0 + 10, F1 - 4, 38):
+        FACE.blink(b)
+    FACE.key(F1, "worried")
     x0, x1 = speed * F0 / FPS - 1.5, speed * F1 / FPS - 1.5
     key_camera(cam, F0, (x0 + 0.4, -4.2, 1.15), (x0 + 0.3, 0, 1.15), lens=28)
     key_camera(cam, F1, (x1 + 0.2, -3.8, 1.2), (x1 + 0.15, 0, 1.2), lens=28)
@@ -282,6 +294,11 @@ def s03():  # The hair on your head starts to stand up.
         hc.keyframe_insert("scale", frame=F0 + 6)
         hc.scale = (1.06, 1.06, 1.42)
         hc.keyframe_insert("scale", frame=F1 - 4)
+    FACE.key(F0, "calm")
+    FACE.blink(F0 + 5)
+    FACE.key(int(N * 0.35), "calm")
+    FACE.key(int(N * 0.55), "surprise")
+    FACE.key(F1, "surprise")
     sparks = []
     rnd = random.Random(2)
     for k in range(10):
@@ -312,6 +329,10 @@ def s04():  # ... a bolt carrying around thirty thousand amps hits the top of yo
     key_pose(rig, F0, idle)
     key_pose(rig, hit - 1, idle)
     shake_pose(rig, hit, F1 + 1)
+    FACE.key(F0, "worried")
+    FACE.key(hit - 1, "surprise", 0.7)
+    FACE.key(hit + 1, "pain")
+    FACE.key(F1, "scream")
     key_value(flash, "energy", [(F0, 0), (hit - 1, 0), (hit, 1000), (hit + 2, 350), (hit + 3, 800), (F1, 300)],
               idblock=flash)
     key_camera(cam, F0, (1.6, -2.2, 0.35), (0, 0, 2.6), lens=22)
@@ -325,6 +346,7 @@ def s05():  # The air around it instantly heats to fifty thousand degrees Fahren
     bolt, glow = lightning((0.4, 2.0, 30.0), (0.0, 0.0, hz + 0.02), seed=21)
     key_pose(rig, F0, jolt(1))
     shake_pose(rig, F0, F1 + 1, step=3, amount=0.6)
+    FACE.key(F0, "scream")
     em = glow.node_tree.nodes["Principled BSDF"].inputs["Emission Color"]
     key_value(em, "default_value", [(F0, (0.75, 0.85, 1.0, 1)), (F1, (1.0, 0.62, 0.3, 1))],
               idblock=glow.node_tree, interp="LINEAR")
@@ -398,6 +420,9 @@ def flashover_scene(sweep):
     for pb in rig.pose.bones:
         pb.keyframe_insert("rotation_quaternion", frame=F0)
     bpy.context.view_layer.update()
+    FACE.key(F0, "pain")
+    FACE.key(int(N * 0.5), "scream")
+    FACE.key(F1, "pain")
     arcs, glowm = surface_arcs(human, count=90, head_z=hz)
     flicker_arcs(arcs, hz, F0, F1, sweep=sweep)
     key_value(flash, "energy", [(F0, 220), (F1, 220)], idblock=flash)
@@ -434,6 +459,9 @@ def s10():  # Your sweat and the rain turn into steam so fast, they can blast yo
         pb.keyframe_insert("rotation_quaternion", frame=F0)
     bpy.context.view_layer.update()
     blast = int(N * 0.5)
+    FACE.key(F0, "pain")
+    FACE.key(blast + 1, "scream")
+    FACE.key(F1, "scream")
     shoes = hero_obj(human, "shoe")
     if shoes:
         free = bake_copy(shoes)
@@ -508,6 +536,8 @@ def s11():  # But here's the problem.
     jolt(2, 0.7)(rig)
     for pb in rig.pose.bones:
         pb.keyframe_insert("rotation_quaternion", frame=F0)
+    FACE.key(F0, "pain")
+    FACE.key(F1, "pain", 0.6)
     key_value(flash, "energy", [(F0, 200), (F1, 0)], idblock=flash, interp="LINEAR")
     bg = scene.world.node_tree.nodes["Background"].inputs["Strength"]
     key_value(bg, "default_value", [(F0, 1.0), (F1, 0.15)], idblock=scene.world.node_tree, interp="LINEAR")
@@ -612,6 +642,10 @@ def s12():  # The part that does get inside hits your heart, and it can stop bea
 def s13():  # At the same moment, the thunder can burst your eardrums.
     human, rig, hz, flash, cam = hero_scene(rain_area=(-2, 3, -1, 3))
     key_pose(rig, F0, jolt(4, 0.5))
+    FACE.key(F0, "pain", 0.6)
+    FACE.key(int(N * 0.5), "pain", 0.6)
+    FACE.key(int(N * 0.5) + 2, "scream")
+    FACE.key(F1, "pain")
     ear = Vector((0.075, 0.0, hz - 0.13))
     ring_m = mat("Ring", (1, 1, 1), emit=(0.85, 0.9, 1.0), strength=6, alpha=0.6)
     rnd = random.Random(3)
@@ -665,6 +699,10 @@ def s14():  # You collapse.
     key_pose(rig, F0 + start, jolt(7, 0.6))
     key_pose(rig, F1, lying_pose)
     fall_keys(rig, F0 + start, min(F1, F0 + start + 14))
+    FACE.key(F0, "pain")
+    FACE.key(F0 + start + 4, "pain")
+    FACE.key(F0 + start + 12, "out")
+    FACE.key(F1, "out")
     key_value(flash, "energy", [(F0, 80), (F1, 0)], idblock=flash, interp="LINEAR")
     key_camera(cam, F0, (1.8, -2.6, 0.9), (0, 0.6, 0.6), lens=26)
     key_camera(cam, F1, (1.6, -2.2, 0.7), (0, 0.8, 0.25), lens=26)
@@ -762,6 +800,10 @@ def s17():  # And the strangest part?
     human, rig, hz, flash, cam = hero_scene(rain_area=(-3, 3, -2, 3))
     key_pose(rig, F0, lying_pose)
     fall_keys(rig, F0 - 30, F0 - 1)
+    FACE.key(F0, "out")
+    FACE.key(max(F0 + 1, F1 - 9), "out")
+    FACE.key(F1 - 4, "surprise")
+    FACE.key(F1, "surprise")
     key_value(flash, "energy", [(F0, 0), (F1, 0)], idblock=flash)
     face = Vector((0, 1.62, 0.2))
     key_camera(cam, F0, (0.5, 0.6, 1.5), face, lens=30)
@@ -781,6 +823,11 @@ def s18():  # About nine out of ten people struck by lightning survive.
     key_pose(rig, F0, lying_pose)
     key_pose(rig, up1, idle)
     key_pose(rig, F1, idle)
+    FACE.key(F0, "surprise", 0.6)
+    FACE.key(up1, "worried", 0.4)
+    FACE.blink(up1 + 4)
+    FACE.key(min(F1, up1 + 12), "relief")
+    FACE.key(F1, "relief")
     key_value(flash, "energy", [(F0, 0), (F1, 0)], idblock=flash)
     bg = scene.world.node_tree.nodes["Background"].inputs["Strength"]
     key_value(bg, "default_value", [(F0, 1.0), (F1, 1.8)], idblock=scene.world.node_tree, interp="LINEAR")

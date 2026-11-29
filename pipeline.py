@@ -457,17 +457,40 @@ def cmd_build(name):
             n += 1
         else:
             print(f"  (music file not found: {mp})")
+    # ambience beds: {"file", "from": scene, "to": scene, "vol"} looped over those scenes
+    for amb in s.get("ambience", []):
+        fp = ROOT / amb["file"]
+        if not fp.exists():
+            print(f"  (ambience not found: {fp})")
+            continue
+        a0 = timing["scenes"][amb["from"] - 1]["start"]
+        a1 = timing["scenes"][amb["to"] - 1]["end"]
+        ln, ms = a1 - a0, int(a0 * 1000)
+        inputs += ["-stream_loop", "-1", "-i", str(fp)]
+        filt.append(f"[{n}:a]atrim=0:{ln:.3f},afade=t=in:d=0.3,afade=t=out:st={max(0, ln - 0.4):.3f}:d=0.4,"
+                    f"adelay={ms}|{ms},volume={amb.get('vol', 0.2)}[s{n}]")
+        mix.append(f"[s{n}]")
+        n += 1
+    # sfx per scene: "file" or [{"file", "t": seconds into scene | "frac": 0-1 of scene, "vol"}]
     for i, sc in enumerate(s["scenes"]):
-        fx = sc.get("sfx")
-        if fx:
-            fp = ROOT / fx
-            if fp.exists():
-                ms = int(timing["scenes"][i]["start"] * 1000)
-                inputs += ["-i", str(fp)]
-                filt.append(f"[{n}:a]adelay={ms}|{ms},volume=0.6[s{n}]")
-                mix.append(f"[s{n}]")
-                n += 1
-    filt.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0[a]")
+        fxs = sc.get("sfx") or []
+        if isinstance(fxs, (str, dict)):
+            fxs = [fxs]
+        st = timing["scenes"][i]
+        for fx in fxs:
+            if isinstance(fx, str):
+                fx = {"file": fx}
+            fp = ROOT / fx["file"]
+            if not fp.exists():
+                print(f"  (sfx not found: {fp})")
+                continue
+            off = fx.get("t", fx.get("frac", 0) * (st["end"] - st["start"]))
+            ms = max(0, int((st["start"] + off) * 1000))
+            inputs += ["-i", str(fp)]
+            filt.append(f"[{n}:a]adelay={ms}|{ms},volume={fx.get('vol', 0.6)}[s{n}]")
+            mix.append(f"[s{n}]")
+            n += 1
+    filt.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[a]")
     filt.append("[0:v]subtitles=captions.ass[v]")
     out = d / "final.mp4"
     ffmpeg(*inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-map", "[a]",
