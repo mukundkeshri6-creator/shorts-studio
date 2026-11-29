@@ -40,7 +40,7 @@ print(f"[shot] {SHOT} {NAME}: {N} frames ({N / FPS:.2f}s)")
 
 
 # ------------------------------------------------------------------ building blocks
-def studio(top=(0.02, 0.05, 0.12), bottom=(0.0, 0.005, 0.02), key=300, rim=(0.3, 0.7, 1.0)):
+def studio(top=(0.12, 0.42, 0.95), bottom=(0.02, 0.12, 0.42), key=300, rim=(0.6, 0.85, 1.0)):
     """Dark blue gradient studio with a soft key light and a cool rim light."""
     clear()
     w = bpy.data.worlds.new("Studio")
@@ -214,10 +214,14 @@ def push(cam, a, b, look_a, look_b, lens=40, lens_b=None):
 
 def num(cam, text, at=0.25, color=(1.0, 0.85, 0.25), height=0.62, size=0.075):
     cam.data.clip_start = 0.005
+    cam.data.dof.use_dof = False  # the number sits right in front of the lens; blur would smear it
+    cam["label"] = True
     return label(cam, text, max(F0 + 1, int(N * at)), dist=0.12, height=height, size=size, color=color)
 
 
 def dof(cam, dist, fstop=2.8):
+    if cam.get("label"):
+        return
     cam.data.dof.use_dof = True
     cam.data.dof.focus_distance = dist
     cam.data.dof.aperture_fstop = fstop
@@ -384,10 +388,7 @@ def earth(radius=1.0, loc=(0, 0, 0)):
 def credit_card(loc):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
     c = bpy.context.object
-    c.scale = (0.0856, 0.054, 0.0008)
-    bpy.ops.object.transform_apply(scale=True)
-    bev = c.modifiers.new("Bevel", "BEVEL")
-    bev.width, bev.segments = 0.003, 4
+    c.scale = (0.0856, 0.054, 0.002)
     c.data.materials.append(mat("Card", (0.85, 0.65, 0.15), rough=0.25))
     return c
 
@@ -631,7 +632,7 @@ def sizes():
 
 
 def everywhere():
-    studio(top=(0.02, 0.03, 0.08))
+    studio()
     earth(1.0)
     specks((0, 0, 0), 2.3, n=1500, radius=0.006, shape="ball", spin=0.4)
     cam = camera("Cam", lens=35)
@@ -660,7 +661,7 @@ def bottle_source():
 
 
 def teabag():
-    studio(top=(0.06, 0.04, 0.03), bottom=(0.01, 0.005, 0.0), rim=(1.0, 0.7, 0.4))
+    studio()
     table(-0.002)
     cup, tea = tea_cup((0, 0, 0))
     bag = tea_bag((0, 0, 0.05))
@@ -672,7 +673,7 @@ def teabag():
 
 
 def teabag_note():
-    studio(top=(0.06, 0.04, 0.03), bottom=(0.01, 0.005, 0.0), rim=(1.0, 0.7, 0.4))
+    studio()
     table(-0.002)
     cup, tea = tea_cup((0, 0, 0))
     bag = tea_bag((0, 0, 0.05))
@@ -700,7 +701,7 @@ def teabag_note():
 
 
 def chopping():
-    studio(top=(0.05, 0.05, 0.06), bottom=(0.01, 0.01, 0.015))
+    studio()
     table(-0.008, "Concrete034")
     board = chopping_board((0, 0, 0))
     c = carrot((0.02, 0.0, 0.026))
@@ -717,7 +718,7 @@ def chopping():
 
 
 def microwave_shot():
-    studio(top=(0.05, 0.04, 0.03))
+    studio()
     table(-0.15, "Wood066")
     mw = microwave((0, 0, 0.0))
     tub = food_box((-0.05, 0, -0.12))
@@ -809,7 +810,14 @@ def artery_scene():
     tx = bpy.data.textures.new("Lump", "CLOUDS")
     tx.noise_scale = 0.25
     disp.texture, disp.strength = tx, 0.08
-    plaque.data.materials.append(organ_material((0.85, 0.7, 0.25), 0.4, 0.5))
+    pm = organ_material((0.85, 0.7, 0.25), 0.2, 0.5)
+    pm.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.45
+    for attr, val in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+        try:
+            setattr(pm, attr, val)
+        except Exception:
+            pass
+    plaque.data.materials.append(pm)
     return art, plaque
 
 
@@ -886,7 +894,7 @@ def brain_compare():
 
 
 def brain_dementia():
-    studio(top=(0.03, 0.03, 0.06))
+    studio()
     root, objs, m = brain(1.0)
     specks((0, 0, 0), 0.85, n=650, radius=0.0055, shape="ball", spin=0.2)
     cam = camera("Cam", lens=45)
@@ -935,7 +943,7 @@ def placenta():
 
 
 def baby_bottle():
-    studio(top=(0.06, 0.05, 0.08))
+    studio()
     bb = lathe([(0, 0), (0.03, 0), (0.033, 0.004), (0.033, 0.12), (0.03, 0.13), (0.032, 0.14), (0.032, 0.15),
                 (0.012, 0.16), (0.009, 0.19), (0.004, 0.2), (0, 0.2)], name="BabyBottle")
     bm = glass("PP", (0.95, 0.9, 0.85), 0.2, 1.45)
@@ -956,7 +964,7 @@ def baby_bottle():
 
 
 def other_side():
-    studio(top=(0.03, 0.04, 0.05))
+    studio()
     bpy.ops.mesh.primitive_cylinder_add(radius=0.02, depth=1.0, location=(0, 0, 0.4))
     bpy.context.object.data.materials.append(mat("Gold", (0.9, 0.7, 0.3), rough=0.2))
     beam = bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.9))
@@ -976,7 +984,7 @@ def other_side():
 
 
 def credit_card_shot():
-    studio(top=(0.05, 0.04, 0.04))
+    studio()
     table(-0.002)
     plate((0, 0, 0))
     card = credit_card((0, 0, 0.3))
@@ -990,7 +998,7 @@ def credit_card_shot():
 
 
 def lab_burn():
-    studio(top=(0.03, 0.05, 0.06))
+    studio()
     table(-0.2, "Metal064")
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0.1, 0.05))
     oven = bpy.context.object
@@ -1027,7 +1035,7 @@ def know_summary():
 
 
 def tips_scene(text, builder):
-    studio(top=(0.04, 0.06, 0.08))
+    studio()
     table(-0.002)
     builder()
     cam = camera("Cam", lens=40)
