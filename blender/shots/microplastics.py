@@ -388,7 +388,7 @@ def earth(radius=1.0, loc=(0, 0, 0)):
 def credit_card(loc):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
     c = bpy.context.object
-    c.scale = (0.0856, 0.054, 0.002)
+    c.scale = (0.12, 0.076, 0.003)  # a credit card, shown a bit bigger so it reads on the plate
     c.data.materials.append(mat("Card", (0.85, 0.65, 0.15), rough=0.25))
     return c
 
@@ -988,7 +988,6 @@ def credit_card_shot():
     table(-0.002)
     plate((0, 0, 0))
     card = credit_card((0, 0, 0.3))
-    card.scale = (1.4, 1.4, 1.4)
     card.keyframe_insert("location", frame=F0)
     card.location = (0, 0, 0.02)
     card.keyframe_insert("location", frame=F0 + 10)
