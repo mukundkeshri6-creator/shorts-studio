@@ -230,6 +230,67 @@ def words_from_alignment(text, starts, ends):
     return words
 
 
+def edge_voice(text, voice, rate, audio):
+    """Free Microsoft Edge neural voice (pip install edge-tts). Returns per-character start/end times."""
+    import asyncio
+    try:
+        import edge_tts
+    except ImportError:
+        die("pip install edge-tts")
+
+    bounds, chunks = [], []
+
+    async def go():
+        try:
+            com = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+        except TypeError:  # older edge-tts
+            com = edge_tts.Communicate(text, voice, rate=rate)
+        async for ch in com.stream():
+            if ch["type"] == "audio":
+                chunks.append(ch["data"])
+            elif ch["type"] == "WordBoundary":
+                bounds.append((ch["offset"] / 1e7, (ch["offset"] + ch["duration"]) / 1e7, ch["text"]))
+    asyncio.run(go())
+    audio.write_bytes(b"".join(chunks))
+    total = probe_duration(audio) or (bounds[-1][1] + 0.3 if bounds else 1.0)
+
+    def norm(w):
+        return re.sub(r"[^a-z0-9]", "", w.lower())
+
+    tokens = list(re.finditer(r"\S+", text))
+    tstart, tend = [None] * len(tokens), [None] * len(tokens)
+    ti, acc = 0, ""
+    for b0, b1, w in bounds:
+        w = norm(w)
+        while ti < len(tokens) and not norm(tokens[ti].group()):
+            ti += 1
+        if not w or ti >= len(tokens):
+            continue
+        if not acc:
+            tstart[ti] = b0
+        acc += w
+        tend[ti] = b1
+        if len(acc) >= len(norm(tokens[ti].group())):
+            ti += 1
+            acc = ""
+    last = 0.0  # fill gaps (tokens the voice did not report)
+    for i in range(len(tokens)):
+        if tstart[i] is None:
+            tstart[i] = last
+        if tend[i] is None:
+            tend[i] = tstart[i] + 0.2
+        last = tend[i]
+    starts, ends = [0.0] * len(text), [0.0] * len(text)
+    for tok, a, b in zip(tokens, tstart, tend):
+        for k in range(tok.start(), tok.end()):
+            starts[k], ends[k] = a, b
+    for k in range(1, len(text)):  # spaces take the previous word's time
+        if text[k] == " ":
+            starts[k], ends[k] = ends[k - 1], ends[k - 1]
+    print(f"Edge voice {voice}: {len(bounds)} word timings for {len(tokens)} words")
+    return starts, ends, total
+
+
 def cmd_voice(name, placeholder=False):
     d = project_dir(name)
     s = load_story(d)
@@ -248,10 +309,11 @@ def cmd_voice(name, placeholder=False):
             t += dur + 0.06
         total = t + 0.3
         ffmpeg("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{total:.2f}", "-q:a", "9", audio)
+    elif s.get("voice_engine", "edge") == "edge" or not os.environ.get("ELEVENLABS_API_KEY"):
+        starts, ends, total = edge_voice(text, s.get("edge_voice", "en-US-ChristopherNeural"),
+                                         s.get("edge_rate", "+6%"), audio)
     else:
         key = os.environ.get("ELEVENLABS_API_KEY")
-        if not key:
-            die("set ELEVENLABS_API_KEY first (see README), or use --placeholder to test")
         url = f"https://api.elevenlabs.io/v1/text-to-speech/{s.get('voice_id', DEFAULT_VOICE)}/with-timestamps"
         body = json.dumps({"text": text, "model_id": s.get("model_id", "eleven_multilingual_v2"),
                            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8}}).encode()
