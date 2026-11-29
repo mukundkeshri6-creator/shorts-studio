@@ -1,0 +1,93 @@
+name: animate
+# Renders one shot's frames across many runners in parallel, then stitches them into an MP4.
+# Your laptop can be off: everything runs on GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: Shot script
+        default: blender/shots/s01_hook.py
+      chunks:
+        description: How many machines to split the frames across (max 20)
+        default: "8"
+      engine:
+        description: CYCLES or EEVEE
+        default: CYCLES
+      args:
+        description: extra args (--fast = half size, upscaled)
+        default: "--fast"
+      still:
+        description: only render these frames, comma separated (blank = all)
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.m.outputs.chunks }}
+    steps:
+      - id: m
+        run: |
+          n=${{ inputs.still != '' && '1' || inputs.chunks }}
+          echo "chunks=$(python3 -c "import json; print(json.dumps(list(range($n))))")" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/cache
+          key: blender45-mhassets-v1
+      - name: Install Blender + MPFB2 + assets
+        run: bash blender/setup.sh
+      - name: Render chunk ${{ matrix.chunk }}
+        run: |
+          mkdir -p frames
+          set -o pipefail
+          STILL=""
+          if [ -n "${{ inputs.still }}" ]; then STILL="--still ${{ inputs.still }}"; fi
+          xvfb-run -a -s "-screen 0 1280x1024x24" ~/blender/blender -b -P "${{ inputs.script }}" -- \
+            --engine "${{ inputs.engine }}" --out frames --chunk ${{ matrix.chunk }} \
+            --chunks ${{ strategy.job-total }} ${{ inputs.args }} $STILL \
+            2>&1 | tee frames/log_${{ matrix.chunk }}.txt | grep -E "^\[|Error|Traceback|rror:" || true
+          ls frames | head
+          test -n "$(ls frames/*.png 2>/dev/null)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: frames/
+          retention-days: 3
+
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - name: Make MP4
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          first=$(ls frames/*.png | head -1 | grep -o '[0-9]\{4\}\.png' | cut -c1-4)
+          prefix=$(basename "$(ls frames/*.png | head -1)" | sed 's/_[0-9]\{4\}\.png//')
+          mkdir -p out
+          ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number $((10#$first)) \
+            -i "frames/${prefix}_%04d.png" -vf "scale=1080:1920:flags=lanczos,format=yuv420p" \
+            -c:v libx264 -preset slow -crf 18 -movflags +faststart "out/${prefix}.mp4"
+          grep -h "\[timing\]" frames/log_*.txt | awk '{s+=$4; n++} END {printf "frames %d, avg %.1fs/frame, total %.1f min\n", n, s/n, s/60}' | tee out/timing.txt
+          cp frames/log_0.txt out/ || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip
+          path: out/
+          retention-days: 7
