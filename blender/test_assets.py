@@ -51,11 +51,11 @@ def organ(system, names, size=1.0, color=(0.55, 0.08, 0.08)):
 
 
 if TEST == 1:
-    organ("CardioVascular", ["Left ventricle", "Right ventricle", "Left atrium", "Right atrium", "Aorta", "Pulmonary trunk", "Superior vena cava"])
+    organ("CardioVascular", ["Left ventricle", "Right ventricle", "Left atrium", "Right atrium", "Ascending aorta", "Aortic arch", "Pulmonary trunk", "Superior vena cava"])
 elif TEST == 2:
     organ("VisceralSystem", ["Stomach", "Duodenum", "Jejunum", "Ileum", "Ascending colon", "Transverse colon", "Descending colon", "Sigmoid colon", "Caecum", "Cecum", "Rectum"], 1.2, (0.75, 0.35, 0.33))
 elif TEST == 3:
-    organ("NervousSystem", ["Brain", "Cerebrum", "Cerebellum", "Brainstem", "Brain.j"], 1.0, (0.85, 0.6, 0.6))
+    organ("NervousSystem", ["Frontal lobe", "Parietal lobe", "Occipital lobe", "Temporal lobe", "Cerebral hemisphere", "Cerebellum", "Brainstem"], 1.0, (0.85, 0.6, 0.6))
 elif TEST == 4:
     studio((0.2, 0.2, 0.22))
     for i, (m, x, z) in enumerate((("Lava004", -0.22, 0.25), ("Ice003", 0.22, 0.25), ("Metal064", -0.22, -0.25), ("Rock030", 0.22, -0.25))):

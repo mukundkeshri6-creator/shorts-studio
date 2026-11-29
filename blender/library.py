@@ -103,7 +103,7 @@ def anatomy(system, names=None, exact=False):
     for o in new:
         n = o.name.lower()
         hit = (n in want or n.rsplit(".", 1)[0] in want) if exact else any(w in n for w in want)
-        if o.type == "MESH" and hit:
+        if o.type == "MESH" and hit and len(o.data.vertices) >= 12:  # skip 2-vertex label lines
             keep.append(o)
     for o in new:
         if o not in keep:
@@ -129,17 +129,20 @@ def fit_to(objs, center=(0, 0, 0), size=1.0):
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     s = size / max(hi - lo)
     mid = (lo + hi) / 2
+    from mathutils import Matrix
+    M = Matrix.Translation(Vector(center)) @ Matrix.Scale(s, 4) @ Matrix.Translation(-mid)
+    for o in objs:  # bake the move into each object, then hang them all on one empty to animate as a group
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = M @ mw
     root = bpy.data.objects.new("AnatomyRoot", None)
     bpy.context.scene.collection.objects.link(root)
-    root.location = mid
+    root.location = center
+    bpy.context.view_layer.update()
     for o in objs:
-        mw = o.matrix_world.copy()
         o.parent = root
         o.matrix_parent_inverse = root.matrix_world.inverted()
-        o.matrix_world = mw
     print(f"[fit] bounds {tuple(round(v, 3) for v in lo)} .. {tuple(round(v, 3) for v in hi)} scale {s:.4f}")
-    root.scale = (s, s, s)
-    root.location = center
     bpy.context.view_layer.update()
     return root
 
