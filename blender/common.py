@@ -293,12 +293,13 @@ def lightning(top, hit, seed=7):
     """Returns (objects, material). Animate visibility with key_visible and brightness via the material."""
     glow = mat("Bolt", (1, 1, 1), emit=(0.8, 0.88, 1.0), strength=25)
     rnd = random.Random(seed)
-    main = bolt_points(Vector(top), Vector(hit), 70, 1.6, seed)
+    k_ = min(1.0, (Vector(top) - Vector(hit)).length / 40.0)  # short bolts get smaller zig-zags
+    main = bolt_points(Vector(top), Vector(hit), 70, 1.6 * k_, seed)
     obs = [_curve(main, 0.012, "Bolt")]
     for k, idx in enumerate((10, 18, 27, 38, 47)):
         a = main[idx]
-        b = a + Vector((rnd.uniform(-5, 5), rnd.uniform(-2, 2), -rnd.uniform(3, 7)))
-        obs.append(_curve(bolt_points(a, b, 22, 0.7, seed + 20 + k), 0.005, f"Branch{k}"))
+        b = a + Vector((rnd.uniform(-5, 5), rnd.uniform(-2, 2), -rnd.uniform(3, 7))) * k_
+        obs.append(_curve(bolt_points(a, b, 22, 0.7 * k_, seed + 20 + k), 0.005, f"Branch{k}"))
     for o in obs:
         o.data.materials.append(glow)
     return obs, glow
@@ -314,23 +315,26 @@ def key_grow(obs, f0, f1):
         o.data.keyframe_insert("bevel_factor_end", frame=f1)
 
 
-def label(cam, text, frame_in, dist=2.0, height=0.62, size=0.11, color=(1.0, 0.85, 0.25), frame_out=None):
+def label(cam, text, frame_in, dist=2.0, height=0.62, size=0.05, color=(1.0, 0.85, 0.25), frame_out=None):
     """Big glowing on-screen text parented to the camera (upper third), pops in at frame_in."""
     cu = bpy.data.curves.new("Label", "FONT")
     cu.body = text
     cu.align_x, cu.align_y = "CENTER", "CENTER"
-    cu.size = size * dist
-    cu.extrude = 0.004 * dist
+    half_h = dist * 12.0 / cam.data.lens
+    frame_w = 2 * half_h * 9 / 16
+    cu.size = size * 0.9 * 2 * half_h  # letter height as a share of the frame height
+    cu.extrude = 0.02 * cu.size
     ob = bpy.data.objects.new("Label", cu)
     scene.collection.objects.link(ob)
     ob.parent = cam
-    half_h = dist * 12.0 / cam.data.lens
     ob.location = (0, height * half_h, -dist)
     m = mat("LabelMat", color, rough=0.4, emit=color, strength=4.0)
     ob.data.materials.append(m)
+    bpy.context.view_layer.update()
+    fit = min(1.0, 0.86 * frame_w / max(1e-6, ob.dimensions.x))  # never wider than 86% of the frame
     ob.scale = (0, 0, 0)
     ob.keyframe_insert("scale", frame=frame_in - 1)
-    for df, s in ((2, 1.18), (5, 1.0)):
+    for df, s in ((2, 1.12 * fit), (5, fit)):
         ob.scale = (s, s, s)
         ob.keyframe_insert("scale", frame=frame_in + df)
     if frame_out:

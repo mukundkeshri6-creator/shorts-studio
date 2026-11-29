@@ -100,7 +100,8 @@ def body_points(human, n=4000, seed=1, offset=0.015):
     """Surface points (world) over the body and clothes, pushed out along the normals."""
     dg = bpy.context.evaluated_depsgraph_get()
     pts = []
-    objs = [human] + [c for c in human.children_recursive if c.type == "MESH"]
+    root = human.parent or human  # clothes and hair hang off the rig, not the body
+    objs = [c for c in [root] + list(root.children_recursive) if c.type == "MESH"]
     for o in objs:
         name = o.name.lower()
         if any(k in name for k in ("eye", "teeth", "tongue", "lash", "brow")):
@@ -178,9 +179,12 @@ def flicker_arcs(arcs, head_z, f0, f1, sweep=(0, 0), seed=9):
 
 
 def hero_obj(human, *keys):
-    for c in [human] + list(human.children_recursive):
+    root = human.parent or human
+    for c in [root] + list(root.children_recursive):
         if c.type == "MESH" and any(k in c.name.lower() for k in keys):
+            print(f"[hero] {keys} -> {c.name}")
             return c
+    print(f"[hero] {keys} not found among", [c.name for c in root.children_recursive])
     return None
 
 
@@ -280,10 +284,13 @@ def s03():  # The hair on your head starts to stand up.
         hc.keyframe_insert("scale", frame=F1 - 4)
     sparks = []
     rnd = random.Random(2)
-    for k in range(14):
-        c = Vector((rnd.uniform(-0.09, 0.09), rnd.uniform(-0.09, 0.07), hz + rnd.uniform(0.0, 0.08)))
-        pts = [c + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), rnd.uniform(0, 0.05))) for _ in range(4)]
-        s = _curve_pts([c] + pts, 0.0012, f"Spark{k}")
+    for k in range(10):
+        c = Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.04, 0.05), hz + rnd.uniform(0.02, 0.07)))
+        pts, cur = [c], c.copy()
+        for _ in range(3):
+            cur = cur + Vector((rnd.uniform(-0.012, 0.012), rnd.uniform(-0.012, 0.012), rnd.uniform(0.004, 0.015)))
+            pts.append(cur.copy())
+        s = _curve_pts(pts, 0.0007, f"Spark{k}")
         s.data.materials.append(mat("Spark", (1, 1, 1), emit=(0.6, 0.8, 1.0), strength=20))
         sparks.append((s, hz))
     flicker_arcs(sparks, hz, int(N * 0.45), F1, seed=4)
@@ -338,7 +345,7 @@ def s05():  # The air around it instantly heats to fifty thousand degrees Fahren
     key_camera(cam, F0, (p.x + 0.9, -1.1, p.z - 0.2), (p.x, 0, p.z), lens=35)
     key_camera(cam, F1, (p.x + 0.6, -0.75, p.z - 0.1), (p.x, 0, p.z), lens=35)
     smooth_keys(cam)
-    label(cam, "50,000°F", int(N * 0.55), color=(1.0, 0.55, 0.2))
+    label(cam, "50,000°F", int(N * 0.55), dist=0.6, color=(1.0, 0.55, 0.2))
 
 
 def s06():  # That's around five times hotter than the surface of the sun.
@@ -379,8 +386,8 @@ def s06():  # That's around five times hotter than the surface of the sun.
     key_camera(cam, F0, (0.1, -5.2, 0.35), (0.05, 0, 0.3), lens=30)
     key_camera(cam, F1, (0.1, -4.6, 0.35), (0.05, 0, 0.3), lens=30)
     smooth_keys(cam)
-    label(cam, "SUN", 4, dist=2.0, height=-0.05, size=0.07, color=(1, 0.6, 0.2)).location.x = -0.45
-    label(cam, "BOLT", 4, dist=2.0, height=-0.05, size=0.07, color=(0.7, 0.85, 1)).location.x = 0.5
+    label(cam, "SUN", 4, dist=2.0, height=-0.62, size=0.035, color=(1, 0.6, 0.2)).location.x = -0.24
+    label(cam, "BOLT", 4, dist=2.0, height=-0.62, size=0.035, color=(0.7, 0.85, 1)).location.x = 0.27
     label(cam, "5× HOTTER", int(N * 0.4) + 4)
 
 
@@ -456,15 +463,28 @@ def s10():  # Your sweat and the rain turn into steam so fast, they can blast yo
             o.keyframe_insert("location", frame=min(F1, blast + 14))
             o.keyframe_insert("rotation_euler", frame=min(F1, blast + 14))
         free.hide_render = True
-    # steam puffs
-    steam = mat("Steam", (0.9, 0.92, 0.95), rough=1.0, alpha=0.0)
-    alpha = steam.node_tree.nodes["Principled BSDF"].inputs["Alpha"]
-    key_value(alpha, "default_value", [(F0, 0.0), (blast - 4, 0.35), (blast + 2, 0.5), (F1, 0.15)],
-              idblock=steam.node_tree, interp="LINEAR")
+    # steam: soft volumetric puffs (noise-shaped density) that billow out at the blast
+    steam = bpy.data.materials.new("Steam")
+    steam.use_nodes = True
+    nt = steam.node_tree
+    nt.nodes.remove(nt.nodes["Principled BSDF"])
+    vol = nt.nodes.new("ShaderNodePrincipledVolume")
+    vol.inputs["Color"].default_value = (0.92, 0.94, 0.97, 1)
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 4.0
+    nz.inputs["Detail"].default_value = 4.0
+    dens = nt.nodes.new("ShaderNodeMath")
+    dens.operation = "MULTIPLY"
+    nt.links.new(nz.outputs["Fac"], dens.inputs[0])
+    nt.links.new(dens.outputs["Value"], vol.inputs["Density"])
+    nt.links.new(vol.outputs["Volume"], nt.nodes["Material Output"].inputs["Volume"])
+    key_value(dens.inputs[1], "default_value", [(F0, 0.0), (blast - 6, 3.0), (blast + 2, 9.0), (F1, 4.0)],
+              idblock=nt, interp="LINEAR")
     rnd = random.Random(8)
-    for k in range(26):
-        bpy.ops.mesh.primitive_ico_sphere_add(radius=0.06, subdivisions=2,
-            location=(rnd.uniform(-0.25, 0.25), rnd.uniform(-0.15, 0.15), rnd.uniform(0.02, 0.5)))
+    for k in range(14):
+        bpy.ops.mesh.primitive_ico_sphere_add(radius=0.07, subdivisions=2,
+            location=(rnd.choice((-0.11, 0.11)) + rnd.uniform(-0.06, 0.06), rnd.uniform(-0.1, 0.1),
+                      rnd.uniform(0.03, 0.25)))
         p = bpy.context.object
         p.data.materials.append(steam)
         p.scale = (0.3, 0.3, 0.3)
@@ -528,8 +548,8 @@ def s12():  # The part that does get inside hits your heart, and it can stop bea
     mb = bpy.data.metaballs.new("Heart")
     mb.resolution = 0.03
     mb.render_resolution = 0.02
-    for co, r, sc in (((-0.13, 0, 0.12), 0.24, None), ((0.13, 0, 0.12), 0.24, None),
-                      ((0, 0, -0.12), 0.26, (0.8, 0.75, 1.45))):
+    for co, r, sc in (((-0.12, 0, 0.13), 0.21, None), ((0.12, 0, 0.13), 0.21, None),
+                      ((0, 0, -0.02), 0.2, (1.25, 0.9, 1.0)), ((0, 0, -0.22), 0.13, (0.75, 0.7, 1.3))):
         e = mb.elements.new()
         e.co, e.radius = co, r
         if sc:
@@ -537,14 +557,14 @@ def s12():  # The part that does get inside hits your heart, and it can stop bea
             e.size_x, e.size_y, e.size_z = sc
     heart = bpy.data.objects.new("Heart", mb)
     scene.collection.objects.link(heart)
-    heart.rotation_euler = (0, math.radians(-18), 0)
+    heart.rotation_euler = (0, math.radians(-12), 0)
     hm = mat("HeartMat", (0.45, 0.03, 0.04), rough=0.28)
     hm.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.3
     heart.data.materials.append(hm)
     vm = mat("Vessel", (0.5, 0.05, 0.06), rough=0.35)
     vb = mat("VesselBlue", (0.1, 0.12, 0.45), rough=0.35)
-    for x, m, tilt_y in ((-0.05, vm, -10), (0.1, vb, 20), (-0.16, vb, -35)):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.055, depth=0.5, location=(x, 0, 0.45),
+    for x, m, tilt_y, r_ in ((-0.03, vm, -8, 0.05), (0.09, vb, 18, 0.04), (-0.12, vb, -30, 0.035)):
+        bpy.ops.mesh.primitive_cylinder_add(radius=r_, depth=0.3, location=(x, 0.02, 0.36),
                                             rotation=(0, math.radians(tilt_y), 0))
         bpy.context.object.data.materials.append(m)
         bpy.context.object.parent = heart
@@ -586,6 +606,7 @@ def s12():  # The part that does get inside hits your heart, and it can stop bea
     cam.data.dof.focus_distance = 1.6
     cam.data.dof.aperture_fstop = 2.8
     smooth_keys(cam)
+    label(cam, "HEART STOPS", zap + 6, dist=1.0, color=(1.0, 0.35, 0.35))
 
 
 def s13():  # At the same moment, the thunder can burst your eardrums.
@@ -611,7 +632,8 @@ def s13():  # At the same moment, the thunder can burst your eardrums.
     bpy.ops.object.light_add(type="POINT", location=ear + Vector((0.03, 0, 0)))
     burst = bpy.context.object.data
     burst.color = (1.0, 0.15, 0.1)
-    key_value(burst, "energy", [(F0, 0), (int(N * 0.55), 0), (int(N * 0.55) + 1, 15), (F1, 6)], idblock=burst)
+    burst.shadow_soft_size = 0.01
+    key_value(burst, "energy", [(F0, 0), (int(N * 0.55), 0), (int(N * 0.55) + 1, 1.5), (F1, 0.6)], idblock=burst)
     key_value(flash, "energy", [(F0, 150), (F1, 150)], idblock=flash)
     for i, f in enumerate(range(F0, F1 + 1, 3)):
         a = 0.006 * (1 if i % 2 else -1)
@@ -619,7 +641,7 @@ def s13():  # At the same moment, the thunder can burst your eardrums.
     cam.data.dof.use_dof = True
     cam.data.dof.focus_distance = 0.6
     cam.data.dof.aperture_fstop = 2.5
-    label(cam, "BOOM", int(N * 0.5), color=(1, 1, 1))
+    label(cam, "BOOM", int(N * 0.5), dist=0.25, color=(1, 1, 1))
 
 
 def fall_keys(rig, f0, f1, back=True):
@@ -696,8 +718,8 @@ def skin_set():
                 grow(pts[j], ang + side * rnd.uniform(0.5, 1.1), length * rnd.uniform(0.45, 0.65), depth + 1,
                      t0 + 0.12 + 0.05 * j)
 
-    grow(Vector((-0.75, -0.55, 0.002)), math.radians(35), 0.6, 0, 0.0)
-    grow(Vector((-0.6, -0.65, 0.002)), math.radians(60), 0.45, 1, 0.1)
+    grow(Vector((-0.2, -0.42, 0.002)), math.radians(75), 0.5, 0, 0.0)
+    grow(Vector((-0.05, -0.45, 0.002)), math.radians(100), 0.38, 1, 0.1)
     obs = []
     for i, (pts, r, t0, d) in enumerate(branches):
         o = _curve_pts(pts, r, f"Fern{i}")
@@ -713,10 +735,10 @@ def s15():  # Within an hour, red, fern-shaped patterns spread across your skin.
         f0 = F0 + int((t0 / span) * N * 0.75)
         key_grow([o], f0, min(F1, f0 + 8))
     cam = camera("Cam", lens=40)
-    key_camera(cam, F0, (0.0, -1.0, 1.6), (0, 0, 0), lens=40)
-    key_camera(cam, F1, (0.05, -0.8, 1.4), (0.05, 0, 0), lens=40)
+    key_camera(cam, F0, (0.0, -0.35, 0.95), (-0.1, -0.1, 0), lens=35)
+    key_camera(cam, F1, (0.0, -0.3, 0.8), (-0.1, -0.1, 0), lens=35)
     smooth_keys(cam)
-    label(cam, "WITHIN 1 HOUR", 4)
+    label(cam, "WITHIN 1 HOUR", 4, dist=0.4)
 
 
 def s16():  # They fade in a day or two.
@@ -730,10 +752,10 @@ def s16():  # They fade in a day or two.
     key_value(a, "default_value", [(F0, 1.0), (int(N * 0.25), 1.0), (F1, 0.05)], idblock=fern.node_tree,
               interp="LINEAR")
     cam = camera("Cam", lens=40)
-    key_camera(cam, F0, (0.05, -0.8, 1.4), (0.05, 0, 0), lens=40)
-    key_camera(cam, F1, (0.1, -0.9, 1.5), (0.05, 0, 0), lens=40)
+    key_camera(cam, F0, (0.0, -0.3, 0.8), (-0.1, -0.1, 0), lens=35)
+    key_camera(cam, F1, (0.0, -0.32, 0.88), (-0.1, -0.1, 0), lens=35)
     smooth_keys(cam)
-    label(cam, "1–2 DAYS", 4)
+    label(cam, "1–2 DAYS", 4, dist=0.4)
 
 
 def s17():  # And the strangest part?

@@ -60,5 +60,7 @@
     {
       "narration": "About nine out of ten people struck by lightning survive."
     }
-  ]
+  ],
+  "edge_rate": "+30%",
+  "edge_voice": "en-US-ChristopherNeural"
 }
