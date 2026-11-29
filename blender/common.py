@@ -81,7 +81,8 @@ def pick(subdir, keywords, ext="mhclo"):
     return None
 
 
-def build_hero(outfit="male casualsuit02"):
+def build_hero(outfit="male casualsuit02", rig_type="default"):
+    """rig_type="mixamo" gives Mixamo bone names, so library.mixamo_drive() can play mocap clips on him."""
     """The hero: young man, short hair, casual clothes. Returns (basemesh, rig)."""
     human = HumanService.create_human()
     for k, v in {"gender": 1.0, "age": 0.5, "muscle": 0.6, "weight": 0.5, "height": 0.55,
@@ -91,7 +92,7 @@ def build_hero(outfit="male casualsuit02"):
         except Exception as e:
             print("[warn] prop", k, e)
     TargetService.reapply_macro_details(human)
-    rig = HumanService.add_builtin_rig(human, "default")
+    rig = HumanService.add_builtin_rig(human, rig_type)
     skin = pick("skins", ["young caucasian male", "middleage caucasian male"], ext="mhmat")
     if skin:
         try:

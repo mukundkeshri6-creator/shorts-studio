@@ -42,6 +42,8 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    env:
+      ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -57,6 +59,14 @@ jobs:
         with:
           path: ~/phcache
           key: polyhaven-${{ hashFiles('blender/polyhaven.py') }}
+      - name: Private Mixamo clips (optional)
+        if: env.ASSETS_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/shorts-assets
+          token: ${{ secrets.ASSETS_TOKEN }}
+          path: private-assets
+      - run: mkdir -p ~/mixamo && cp -r private-assets/mixamo/* ~/mixamo/ 2>/dev/null || true
       - run: bash blender/setup.sh
       - name: Render
         run: |

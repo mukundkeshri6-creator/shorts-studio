@@ -1,0 +1,52 @@
+name: assets
+# Downloads the free libraries (ambientCG, Z-Anatomy) into the cache, lists every anatomy part name,
+# and renders test stills: 1 heart, 2 stomach+intestines, 3 brain, 4 ambientCG materials, 5 Mixamo clip.
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        default: "1 2 3 4 5"
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ASSETS_TOKEN: ${{ secrets.ASSETS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/cache
+          key: blender45-mhassets-v1
+      - uses: actions/cache@v4
+        with:
+          path: ~/phcache
+          key: library-${{ hashFiles('blender/library.py', 'blender/polyhaven.py') }}
+      - name: Private Mixamo clips (optional)
+        if: env.ASSETS_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/shorts-assets
+          token: ${{ secrets.ASSETS_TOKEN }}
+          path: private-assets
+      - run: mkdir -p ~/mixamo && cp -r private-assets/mixamo/* ~/mixamo/ 2>/dev/null; ls ~/mixamo || true
+      - run: bash blender/setup.sh
+      - name: Download libraries
+        run: python3 blender/polyhaven.py prefetch && python3 blender/library.py prefetch
+      - name: Catalog of anatomy parts
+        run: |
+          mkdir -p out
+          xvfb-run -a ~/blender/blender -b -P blender/library.py -- catalog out/anatomy_catalog.txt 2>&1 | grep -E "^\[catalog\]|Error|Traceback" || true
+      - name: Test stills
+        run: |
+          for t in ${{ inputs.tests }}; do
+            xvfb-run -a ~/blender/blender -b -P blender/test_assets.py -- --out out --fast --test $t 2>&1 \
+              | grep -E "^\[(anatomy|mixamo|test|face|polyhaven)\]|Error|Traceback" || true
+          done
+          ls out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: assets-test
+          path: out/
