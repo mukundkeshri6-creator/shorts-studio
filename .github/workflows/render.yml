@@ -1,0 +1,36 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: Blender script to run
+        default: blender/test_scene1.py
+      engine:
+        description: EEVEE or CYCLES
+        default: EEVEE
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/cache
+          key: blender45-mhassets-v1
+      - name: Install Blender + MPFB2 + assets
+        run: bash blender/setup.sh
+      - name: Render
+        run: |
+          mkdir -p renders
+          set -o pipefail
+          start=$(date +%s)
+          xvfb-run -a -s "-screen 0 1280x1024x24" ~/blender/blender -b -P "${{ inputs.script }}" -- \
+            --engine "${{ inputs.engine }}" --out renders 2>&1 | tee renders/log.txt
+          echo "render seconds: $(( $(date +%s) - start ))" | tee -a renders/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: renders
+          path: renders/
