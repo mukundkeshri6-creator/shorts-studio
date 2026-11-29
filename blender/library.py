@@ -102,7 +102,7 @@ def anatomy(system, names=None, exact=False):
     keep = []
     for o in new:
         n = o.name.lower()
-        hit = (n.split(".")[0] in want) if exact else any(w in n for w in want)
+        hit = (n in want or n.rsplit(".", 1)[0] in want) if exact else any(w in n for w in want)
         if o.type == "MESH" and hit:
             keep.append(o)
     for o in new:

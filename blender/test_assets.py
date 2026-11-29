@@ -31,23 +31,35 @@ def studio(color=(0.06, 0.01, 0.015)):
     return cam
 
 
-def organ(system, names, size=1.0):
+def organ(system, names, size=1.0, color=(0.55, 0.08, 0.08)):
     studio()
-    objs = anatomy(system, names)
+    objs = anatomy(system, names, exact=True)
+    from mathutils import Vector
+    for o in objs:
+        pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        dims = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
+        print(f"[debug] {o.name}: verts={len(o.data.vertices)} dims={[round(d, 3) for d in dims]} "
+              f"hide_render={o.hide_render} mats={[m.name for m in o.data.materials if m]}")
+    m = mat("Organ", color, rough=0.35)
+    m.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.25
+    for o in objs:
+        o.hide_render = False
+        o.data.materials.clear()
+        o.data.materials.append(m)
     if objs:
         fit_to(objs, (0, 0, 0), size)
 
 
 if TEST == 1:
-    organ("CardioVascular", ["heart"])
+    organ("CardioVascular", ["Left ventricle", "Right ventricle", "Left atrium", "Right atrium", "Aorta", "Pulmonary trunk", "Superior vena cava"])
 elif TEST == 2:
-    organ("VisceralSystem", ["stomach", "intestin", "colon", "duoden", "jejun", "ileum", "cecum", "rectum"], 1.2)
+    organ("VisceralSystem", ["Stomach", "Duodenum", "Jejunum", "Ileum", "Ascending colon", "Transverse colon", "Descending colon", "Sigmoid colon", "Caecum", "Cecum", "Rectum"], 1.2, (0.75, 0.35, 0.33))
 elif TEST == 3:
-    organ("NervousSystem", ["brain", "cerebr", "cerebell", "pons", "medulla"])
+    organ("NervousSystem", ["Brain", "Cerebrum", "Cerebellum", "Brainstem", "Brain.j"], 1.0, (0.85, 0.6, 0.6))
 elif TEST == 4:
     studio((0.2, 0.2, 0.22))
-    for i, (m, x) in enumerate((("Lava004", -0.75), ("Ice003", -0.25), ("Metal064", 0.25), ("Rock030", 0.75))):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.22, location=(x, 0, 0), segments=64, ring_count=32)
+    for i, (m, x, z) in enumerate((("Lava004", -0.22, 0.25), ("Ice003", 0.22, 0.25), ("Metal064", -0.22, -0.25), ("Rock030", 0.22, -0.25))):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.19, location=(x, 0, z), segments=64, ring_count=32)
         bpy.ops.object.shade_smooth()
         bpy.context.object.data.materials.append(acg_material(m, emission_strength=4.0 if "Lava" in m else 0))
 elif TEST == 5:
