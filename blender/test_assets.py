@@ -50,12 +50,25 @@ def organ(system, names, size=1.0, color=(0.55, 0.08, 0.08)):
         fit_to(objs, (0, 0, 0), size)
 
 
+def organ_sub(system, subs, size, color):
+    studio()
+    objs = anatomy(system, subs)
+    m = mat("Organ", color, rough=0.4)
+    m.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.25
+    for o in objs:
+        o.data.materials.clear()
+        o.data.materials.append(m)
+    if objs:
+        fit_to(objs, (0, 0, 0), size)
+
+
 if TEST == 1:
-    organ("CardioVascular", ["Left ventricle", "Right ventricle", "Left atrium", "Right atrium", "Ascending aorta", "Aortic arch", "Pulmonary trunk", "Superior vena cava"])
+    organ("CardioVascular", ["Left ventricle", "Right ventricle", "Left atrium", "Right atrium", "Ascending aorta", "Aortic arch", "Pulmonary trunk", "Superior vena cava"], 0.62)
 elif TEST == 2:
     organ("VisceralSystem", ["Stomach", "Duodenum", "Jejunum", "Ileum", "Ascending colon", "Transverse colon", "Descending colon", "Sigmoid colon", "Caecum", "Cecum", "Rectum"], 1.2, (0.75, 0.35, 0.33))
 elif TEST == 3:
-    organ("NervousSystem", ["Frontal lobe", "Parietal lobe", "Occipital lobe", "Temporal lobe", "Cerebral hemisphere", "Cerebellum", "Brainstem"], 1.0, (0.85, 0.6, 0.6))
+    brain = ["gyrus", "lobule", "cuneus", "insula", "pole", "cerebell", "vermis", "pons", "midbrain", "medulla oblongata", "flocculus", "tonsil"]
+    organ_sub("NervousSystem", brain, 0.7, (0.85, 0.6, 0.6))
 elif TEST == 4:
     studio((0.2, 0.2, 0.22))
     for i, (m, x, z) in enumerate((("Lava004", -0.22, 0.25), ("Ice003", 0.22, 0.25), ("Metal064", -0.22, -0.25), ("Rock030", 0.22, -0.25))):

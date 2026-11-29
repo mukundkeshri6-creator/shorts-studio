@@ -103,7 +103,7 @@ def anatomy(system, names=None, exact=False):
     for o in new:
         n = o.name.lower()
         hit = (n in want or n.rsplit(".", 1)[0] in want) if exact else any(w in n for w in want)
-        if o.type == "MESH" and hit and len(o.data.vertices) >= 12:  # skip 2-vertex label lines
+        if o.type == "MESH" and hit and len(o.data.vertices) >= 12 and "sulcus" not in n and "fissure" not in n:  # skip 2-vertex label lines
             keep.append(o)
     for o in new:
         if o not in keep:
