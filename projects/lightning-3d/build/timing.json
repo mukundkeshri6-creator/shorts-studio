@@ -1,0 +1,1135 @@
+{
+ "total": 63.576,
+ "words": [
+  {
+   "word": "This",
+   "start": 0.097166,
+   "end": 0.344791,
+   "char": 0
+  },
+  {
+   "word": "is",
+   "start": 0.356583,
+   "end": 0.474499,
+   "char": 5
+  },
+  {
+   "word": "what",
+   "start": 0.486333,
+   "end": 0.604249,
+   "char": 8
+  },
+  {
+   "word": "happens",
+   "start": 0.616041,
+   "end": 1.016999,
+   "char": 13
+  },
+  {
+   "word": "if",
+   "start": 1.028791,
+   "end": 1.134916,
+   "char": 21
+  },
+  {
+   "word": "you",
+   "start": 1.146708,
+   "end": 1.229249,
+   "char": 24
+  },
+  {
+   "word": "get",
+   "start": 1.241041,
+   "end": 1.394332,
+   "char": 28
+  },
+  {
+   "word": "struck",
+   "start": 1.406125,
+   "end": 1.700916,
+   "char": 32
+  },
+  {
+   "word": "by",
+   "start": 1.71275,
+   "end": 1.842458,
+   "char": 39
+  },
+  {
+   "word": "lightning.",
+   "start": 1.85425,
+   "end": 2.349541,
+   "char": 42
+  },
+  {
+   "word": "You're",
+   "start": 3.160375,
+   "end": 3.349041,
+   "char": 53
+  },
+  {
+   "word": "crossing",
+   "start": 3.360833,
+   "end": 3.785374,
+   "char": 60
+  },
+  {
+   "word": "an",
+   "start": 3.797166,
+   "end": 3.903291,
+   "char": 69
+  },
+  {
+   "word": "open",
+   "start": 3.915083,
+   "end": 4.198083,
+   "char": 72
+  },
+  {
+   "word": "field",
+   "start": 4.209916,
+   "end": 4.587291,
+   "char": 77
+  },
+  {
+   "word": "when",
+   "start": 4.599041,
+   "end": 4.716957,
+   "char": 83
+  },
+  {
+   "word": "a",
+   "start": 4.728791,
+   "end": 4.7759569,
+   "char": 88
+  },
+  {
+   "word": "storm",
+   "start": 4.78775,
+   "end": 5.165125,
+   "char": 90
+  },
+  {
+   "word": "rolls",
+   "start": 5.176875,
+   "end": 5.459875,
+   "char": 96
+  },
+  {
+   "word": "in.",
+   "start": 5.471708,
+   "end": 5.754708,
+   "char": 102
+  },
+  {
+   "word": "The",
+   "start": 6.568416,
+   "end": 6.698124,
+   "char": 106
+  },
+  {
+   "word": "hair",
+   "start": 6.709916,
+   "end": 7.016499,
+   "char": 110
+  },
+  {
+   "word": "on",
+   "start": 7.028291,
+   "end": 7.110832,
+   "char": 115
+  },
+  {
+   "word": "your",
+   "start": 7.122625,
+   "end": 7.22875,
+   "char": 118
+  },
+  {
+   "word": "head",
+   "start": 7.240583,
+   "end": 7.464624,
+   "char": 123
+  },
+  {
+   "word": "starts",
+   "start": 7.476416,
+   "end": 7.841999,
+   "char": 128
+  },
+  {
+   "word": "to",
+   "start": 7.853791,
+   "end": 7.948124,
+   "char": 135
+  },
+  {
+   "word": "stand",
+   "start": 7.959916,
+   "end": 8.325499,
+   "char": 138
+  },
+  {
+   "word": "up.",
+   "start": 8.33725,
+   "end": 8.608458,
+   "char": 144
+  },
+  {
+   "word": "Then,",
+   "start": 9.422166,
+   "end": 9.787749,
+   "char": 148
+  },
+  {
+   "word": "in",
+   "start": 10.0,
+   "end": 10.153291,
+   "char": 154
+  },
+  {
+   "word": "less",
+   "start": 10.165083,
+   "end": 10.400916,
+   "char": 157
+  },
+  {
+   "word": "than",
+   "start": 10.41275,
+   "end": 10.542458,
+   "char": 162
+  },
+  {
+   "word": "a",
+   "start": 10.55425,
+   "end": 10.589625,
+   "char": 167
+  },
+  {
+   "word": "millisecond,",
+   "start": 10.601416,
+   "end": 11.273582,
+   "char": 169
+  },
+  {
+   "word": "a",
+   "start": 11.497625,
+   "end": 11.568375,
+   "char": 182
+  },
+  {
+   "word": "bolt",
+   "start": 11.580208,
+   "end": 11.839624,
+   "char": 184
+  },
+  {
+   "word": "carrying",
+   "start": 11.851416,
+   "end": 12.240582,
+   "char": 189
+  },
+  {
+   "word": "around",
+   "start": 12.252375,
+   "end": 12.547166,
+   "char": 198
+  },
+  {
+   "word": "thirty",
+   "start": 12.558958,
+   "end": 12.830166,
+   "char": 205
+  },
+  {
+   "word": "thousand",
+   "start": 12.842,
+   "end": 13.25475,
+   "char": 212
+  },
+  {
+   "word": "amps",
+   "start": 13.2665,
+   "end": 13.537708,
+   "char": 221
+  },
+  {
+   "word": "hits",
+   "start": 13.549541,
+   "end": 13.773582,
+   "char": 226
+  },
+  {
+   "word": "the",
+   "start": 13.785375,
+   "end": 13.8915,
+   "char": 231
+  },
+  {
+   "word": "top",
+   "start": 13.903291,
+   "end": 14.162707,
+   "char": 235
+  },
+  {
+   "word": "of",
+   "start": 14.174541,
+   "end": 14.233499,
+   "char": 239
+  },
+  {
+   "word": "your",
+   "start": 14.245291,
+   "end": 14.374999,
+   "char": 242
+  },
+  {
+   "word": "head.",
+   "start": 14.386791,
+   "end": 14.728791,
+   "char": 247
+  },
+  {
+   "word": "The",
+   "start": 15.542458,
+   "end": 15.683958,
+   "char": 253
+  },
+  {
+   "word": "air",
+   "start": 15.69575,
+   "end": 15.943375,
+   "char": 257
+  },
+  {
+   "word": "around",
+   "start": 15.955208,
+   "end": 16.273624,
+   "char": 261
+  },
+  {
+   "word": "it",
+   "start": 16.285375,
+   "end": 16.356125,
+   "char": 268
+  },
+  {
+   "word": "instantly",
+   "start": 16.367916,
+   "end": 16.886791,
+   "char": 271
+  },
+  {
+   "word": "heats",
+   "start": 16.898583,
+   "end": 17.205166,
+   "char": 281
+  },
+  {
+   "word": "to",
+   "start": 17.217,
+   "end": 17.334916,
+   "char": 287
+  },
+  {
+   "word": "fifty",
+   "start": 17.346708,
+   "end": 17.676916,
+   "char": 290
+  },
+  {
+   "word": "thousand",
+   "start": 17.688666,
+   "end": 18.101416,
+   "char": 296
+  },
+  {
+   "word": "degrees",
+   "start": 18.113208,
+   "end": 18.466999,
+   "char": 305
+  },
+  {
+   "word": "Fahrenheit.",
+   "start": 18.478791,
+   "end": 19.103791,
+   "char": 313
+  },
+  {
+   "word": "That's",
+   "start": 19.917458,
+   "end": 20.212249,
+   "char": 325
+  },
+  {
+   "word": "five",
+   "start": 20.224041,
+   "end": 20.542457,
+   "char": 332
+  },
+  {
+   "word": "times",
+   "start": 20.55425,
+   "end": 20.89625,
+   "char": 337
+  },
+  {
+   "word": "hotter",
+   "start": 20.908,
+   "end": 21.226416,
+   "char": 343
+  },
+  {
+   "word": "than",
+   "start": 21.238208,
+   "end": 21.356124,
+   "char": 350
+  },
+  {
+   "word": "the",
+   "start": 21.367916,
+   "end": 21.450457,
+   "char": 355
+  },
+  {
+   "word": "surface",
+   "start": 21.46225,
+   "end": 21.875,
+   "char": 359
+  },
+  {
+   "word": "of",
+   "start": 21.886791,
+   "end": 21.969332,
+   "char": 367
+  },
+  {
+   "word": "the",
+   "start": 21.981125,
+   "end": 22.051875,
+   "char": 370
+  },
+  {
+   "word": "sun.",
+   "start": 22.063666,
+   "end": 22.464624,
+   "char": 374
+  },
+  {
+   "word": "But",
+   "start": 23.278291,
+   "end": 23.443374,
+   "char": 379
+  },
+  {
+   "word": "most",
+   "start": 23.455208,
+   "end": 23.749999,
+   "char": 383
+  },
+  {
+   "word": "of",
+   "start": 23.761791,
+   "end": 23.8089569,
+   "char": 388
+  },
+  {
+   "word": "the",
+   "start": 23.82075,
+   "end": 23.915083,
+   "char": 391
+  },
+  {
+   "word": "current",
+   "start": 23.926875,
+   "end": 24.233458,
+   "char": 395
+  },
+  {
+   "word": "doesn't",
+   "start": 24.245291,
+   "end": 24.516499,
+   "char": 403
+  },
+  {
+   "word": "go",
+   "start": 24.528291,
+   "end": 24.681582,
+   "char": 411
+  },
+  {
+   "word": "through",
+   "start": 24.693416,
+   "end": 24.952832,
+   "char": 414
+  },
+  {
+   "word": "you.",
+   "start": 24.964625,
+   "end": 25.283041,
+   "char": 422
+  },
+  {
+   "word": "It",
+   "start": 26.096708,
+   "end": 26.273583,
+   "char": 427
+  },
+  {
+   "word": "races",
+   "start": 26.285375,
+   "end": 26.639166,
+   "char": 430
+  },
+  {
+   "word": "across",
+   "start": 26.650958,
+   "end": 27.028333,
+   "char": 436
+  },
+  {
+   "word": "the",
+   "start": 27.040083,
+   "end": 27.157999,
+   "char": 443
+  },
+  {
+   "word": "outside",
+   "start": 27.169833,
+   "end": 27.629749,
+   "char": 447
+  },
+  {
+   "word": "of",
+   "start": 27.6415,
+   "end": 27.6886659,
+   "char": 455
+  },
+  {
+   "word": "your",
+   "start": 27.700458,
+   "end": 27.841958,
+   "char": 458
+  },
+  {
+   "word": "wet",
+   "start": 27.853791,
+   "end": 28.030666,
+   "char": 463
+  },
+  {
+   "word": "skin.",
+   "start": 28.042458,
+   "end": 28.490583,
+   "char": 467
+  },
+  {
+   "word": "This",
+   "start": 29.30425,
+   "end": 29.540083,
+   "char": 473
+  },
+  {
+   "word": "is",
+   "start": 29.551875,
+   "end": 29.681583,
+   "char": 478
+  },
+  {
+   "word": "called",
+   "start": 29.693416,
+   "end": 29.988207,
+   "char": 481
+  },
+  {
+   "word": "flashover.",
+   "start": 30.0,
+   "end": 30.754708,
+   "char": 488
+  },
+  {
+   "word": "Your",
+   "start": 31.568416,
+   "end": 31.780666,
+   "char": 499
+  },
+  {
+   "word": "sweat",
+   "start": 31.792458,
+   "end": 32.134458,
+   "char": 504
+  },
+  {
+   "word": "and",
+   "start": 32.146208,
+   "end": 32.228749,
+   "char": 510
+  },
+  {
+   "word": "the",
+   "start": 32.240583,
+   "end": 32.323124,
+   "char": 514
+  },
+  {
+   "word": "rain",
+   "start": 32.334916,
+   "end": 32.629707,
+   "char": 518
+  },
+  {
+   "word": "turn",
+   "start": 32.6415,
+   "end": 32.865541,
+   "char": 523
+  },
+  {
+   "word": "into",
+   "start": 32.877375,
+   "end": 33.042458,
+   "char": 528
+  },
+  {
+   "word": "steam",
+   "start": 33.05425,
+   "end": 33.408041,
+   "char": 533
+  },
+  {
+   "word": "so",
+   "start": 33.419833,
+   "end": 33.667458,
+   "char": 539
+  },
+  {
+   "word": "fast,",
+   "start": 33.67925,
+   "end": 34.186333,
+   "char": 542
+  },
+  {
+   "word": "they",
+   "start": 34.410375,
+   "end": 34.5165,
+   "char": 548
+  },
+  {
+   "word": "can",
+   "start": 34.528291,
+   "end": 34.669791,
+   "char": 553
+  },
+  {
+   "word": "blast",
+   "start": 34.681625,
+   "end": 35.023625,
+   "char": 557
+  },
+  {
+   "word": "your",
+   "start": 35.035375,
+   "end": 35.1415,
+   "char": 563
+  },
+  {
+   "word": "shoes",
+   "start": 35.153291,
+   "end": 35.518874,
+   "char": 568
+  },
+  {
+   "word": "right",
+   "start": 35.530666,
+   "end": 35.742916,
+   "char": 574
+  },
+  {
+   "word": "off",
+   "start": 35.754708,
+   "end": 35.919791,
+   "char": 580
+  },
+  {
+   "word": "your",
+   "start": 35.931625,
+   "end": 36.03775,
+   "char": 584
+  },
+  {
+   "word": "feet.",
+   "start": 36.049541,
+   "end": 36.450499,
+   "char": 589
+  },
+  {
+   "word": "But",
+   "start": 37.264166,
+   "end": 37.405666,
+   "char": 595
+  },
+  {
+   "word": "here's",
+   "start": 37.417458,
+   "end": 37.712249,
+   "char": 599
+  },
+  {
+   "word": "the",
+   "start": 37.724041,
+   "end": 37.818374,
+   "char": 606
+  },
+  {
+   "word": "problem.",
+   "start": 37.830208,
+   "end": 38.372666,
+   "char": 610
+  },
+  {
+   "word": "The",
+   "start": 39.186333,
+   "end": 39.316041,
+   "char": 619
+  },
+  {
+   "word": "part",
+   "start": 39.327833,
+   "end": 39.610833,
+   "char": 623
+  },
+  {
+   "word": "that",
+   "start": 39.622625,
+   "end": 39.752333,
+   "char": 628
+  },
+  {
+   "word": "does",
+   "start": 39.764166,
+   "end": 39.988207,
+   "char": 633
+  },
+  {
+   "word": "get",
+   "start": 40.0,
+   "end": 40.129708,
+   "char": 638
+  },
+  {
+   "word": "inside",
+   "start": 40.1415,
+   "end": 40.55425,
+   "char": 642
+  },
+  {
+   "word": "hits",
+   "start": 40.566041,
+   "end": 40.790082,
+   "char": 649
+  },
+  {
+   "word": "your",
+   "start": 40.801875,
+   "end": 40.931583,
+   "char": 654
+  },
+  {
+   "word": "heart,",
+   "start": 40.943416,
+   "end": 41.285416,
+   "char": 659
+  },
+  {
+   "word": "and",
+   "start": 41.509416,
+   "end": 41.603749,
+   "char": 666
+  },
+  {
+   "word": "it",
+   "start": 41.615583,
+   "end": 41.686333,
+   "char": 670
+  },
+  {
+   "word": "can",
+   "start": 41.698125,
+   "end": 41.839625,
+   "char": 673
+  },
+  {
+   "word": "stop",
+   "start": 41.851416,
+   "end": 42.157999,
+   "char": 677
+  },
+  {
+   "word": "beating.",
+   "start": 42.169833,
+   "end": 42.570791,
+   "char": 682
+  },
+  {
+   "word": "At",
+   "start": 43.384416,
+   "end": 43.549499,
+   "char": 691
+  },
+  {
+   "word": "the",
+   "start": 43.561333,
+   "end": 43.655666,
+   "char": 694
+  },
+  {
+   "word": "same",
+   "start": 43.667458,
+   "end": 43.974041,
+   "char": 698
+  },
+  {
+   "word": "moment,",
+   "start": 43.985833,
+   "end": 44.386791,
+   "char": 703
+  },
+  {
+   "word": "the",
+   "start": 44.551875,
+   "end": 44.669791,
+   "char": 711
+  },
+  {
+   "word": "thunder",
+   "start": 44.681625,
+   "end": 45.035416,
+   "char": 715
+  },
+  {
+   "word": "can",
+   "start": 45.047166,
+   "end": 45.224041,
+   "char": 723
+  },
+  {
+   "word": "burst",
+   "start": 45.235833,
+   "end": 45.530624,
+   "char": 727
+  },
+  {
+   "word": "your",
+   "start": 45.542458,
+   "end": 45.636791,
+   "char": 733
+  },
+  {
+   "word": "eardrums.",
+   "start": 45.648583,
+   "end": 46.320749,
+   "char": 738
+  },
+  {
+   "word": "You",
+   "start": 47.134416,
+   "end": 47.323082,
+   "char": 748
+  },
+  {
+   "word": "collapse.",
+   "start": 47.334916,
+   "end": 48.007082,
+   "char": 752
+  },
+  {
+   "word": "Within",
+   "start": 48.82075,
+   "end": 49.174541,
+   "char": 762
+  },
+  {
+   "word": "an",
+   "start": 49.186333,
+   "end": 49.304249,
+   "char": 769
+  },
+  {
+   "word": "hour,",
+   "start": 49.316041,
+   "end": 49.681624,
+   "char": 772
+  },
+  {
+   "word": "red,",
+   "start": 49.917458,
+   "end": 50.212249,
+   "char": 778
+  },
+  {
+   "word": "fern-shaped",
+   "start": 50.459916,
+   "end": 51.084916,
+   "char": 783
+  },
+  {
+   "word": "patterns",
+   "start": 51.096708,
+   "end": 51.509458,
+   "char": 795
+  },
+  {
+   "word": "spread",
+   "start": 51.52125,
+   "end": 51.780666,
+   "char": 804
+  },
+  {
+   "word": "across",
+   "start": 51.792458,
+   "end": 52.134458,
+   "char": 811
+  },
+  {
+   "word": "your",
+   "start": 52.14625,
+   "end": 52.264166,
+   "char": 818
+  },
+  {
+   "word": "skin,",
+   "start": 52.275958,
+   "end": 52.641541,
+   "char": 823
+  },
+  {
+   "word": "mapping",
+   "start": 52.924541,
+   "end": 53.290124,
+   "char": 829
+  },
+  {
+   "word": "where",
+   "start": 53.301875,
+   "end": 53.443375,
+   "char": 837
+  },
+  {
+   "word": "the",
+   "start": 53.455208,
+   "end": 53.514166,
+   "char": 843
+  },
+  {
+   "word": "electricity",
+   "start": 53.525958,
+   "end": 54.150958,
+   "char": 847
+  },
+  {
+   "word": "flowed.",
+   "start": 54.16275,
+   "end": 54.634458,
+   "char": 859
+  },
+  {
+   "word": "They",
+   "start": 55.448125,
+   "end": 55.636791,
+   "char": 867
+  },
+  {
+   "word": "fade",
+   "start": 55.648583,
+   "end": 56.002374,
+   "char": 872
+  },
+  {
+   "word": "in",
+   "start": 56.014166,
+   "end": 56.096707,
+   "char": 877
+  },
+  {
+   "word": "a",
+   "start": 56.1085,
+   "end": 56.17925,
+   "char": 880
+  },
+  {
+   "word": "day",
+   "start": 56.191041,
+   "end": 56.426874,
+   "char": 882
+  },
+  {
+   "word": "or",
+   "start": 56.438666,
+   "end": 56.556582,
+   "char": 886
+  },
+  {
+   "word": "two.",
+   "start": 56.568416,
+   "end": 56.969374,
+   "char": 889
+  },
+  {
+   "word": "And",
+   "start": 57.794833,
+   "end": 57.936333,
+   "char": 894
+  },
+  {
+   "word": "the",
+   "start": 57.948125,
+   "end": 58.042458,
+   "char": 898
+  },
+  {
+   "word": "strangest",
+   "start": 58.05425,
+   "end": 58.561333,
+   "char": 902
+  },
+  {
+   "word": "part?",
+   "start": 58.573125,
+   "end": 58.938708,
+   "char": 912
+  },
+  {
+   "word": "About",
+   "start": 59.752375,
+   "end": 60.070791,
+   "char": 918
+  },
+  {
+   "word": "nine",
+   "start": 60.082541,
+   "end": 60.412749,
+   "char": 924
+  },
+  {
+   "word": "out",
+   "start": 60.424541,
+   "end": 60.554249,
+   "char": 929
+  },
+  {
+   "word": "of",
+   "start": 60.566041,
+   "end": 60.648582,
+   "char": 933
+  },
+  {
+   "word": "ten",
+   "start": 60.660375,
+   "end": 60.931583,
+   "char": 936
+  },
+  {
+   "word": "people",
+   "start": 60.943416,
+   "end": 61.238207,
+   "char": 940
+  },
+  {
+   "word": "struck",
+   "start": 61.25,
+   "end": 61.592,
+   "char": 947
+  },
+  {
+   "word": "by",
+   "start": 61.603791,
+   "end": 61.733499,
+   "char": 954
+  },
+  {
+   "word": "lightning",
+   "start": 61.745291,
+   "end": 62.134457,
+   "char": 957
+  },
+  {
+   "word": "survive.",
+   "start": 62.14625,
+   "end": 62.77125,
+   "char": 967
+  }
+ ],
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 3.16
+  },
+  {
+   "start": 3.16,
+   "end": 6.568
+  },
+  {
+   "start": 6.568,
+   "end": 9.422
+  },
+  {
+   "start": 9.422,
+   "end": 15.542
+  },
+  {
+   "start": 15.542,
+   "end": 19.917
+  },
+  {
+   "start": 19.917,
+   "end": 23.278
+  },
+  {
+   "start": 23.278,
+   "end": 26.097
+  },
+  {
+   "start": 26.097,
+   "end": 29.304
+  },
+  {
+   "start": 29.304,
+   "end": 31.568
+  },
+  {
+   "start": 31.568,
+   "end": 37.264
+  },
+  {
+   "start": 37.264,
+   "end": 39.186
+  },
+  {
+   "start": 39.186,
+   "end": 43.384
+  },
+  {
+   "start": 43.384,
+   "end": 47.134
+  },
+  {
+   "start": 47.134,
+   "end": 48.821
+  },
+  {
+   "start": 48.821,
+   "end": 55.448
+  },
+  {
+   "start": 55.448,
+   "end": 57.795
+  },
+  {
+   "start": 57.795,
+   "end": 59.752
+  },
+  {
+   "start": 59.752,
+   "end": 63.976
+  }
+ ]
+}
