@@ -149,12 +149,22 @@ MIXAMO_DIRS = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 
 
 def mixamo_file(name):
+    """Finds a clip by name, case-insensitive; also matches Mixamo's own file names ("Falling Back Death (1).fbx")."""
+    want = name.lower().replace("_", " ")
+    best = None
     for d in MIXAMO_DIRS:
-        for ext in (".fbx", ".FBX"):
-            p = os.path.join(d, name + ext)
-            if os.path.exists(p):
-                return p
-    return None
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            stem, ext = os.path.splitext(f)
+            if ext.lower() != ".fbx":
+                continue
+            s = stem.lower().replace("_", " ")
+            if s == want:
+                return os.path.join(d, f)
+            if best is None and want in s:
+                best = os.path.join(d, f)
+    return best
 
 
 def mixamo_drive(rig, name, start=1, speed=1.0, in_place=False):

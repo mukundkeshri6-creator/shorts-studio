@@ -30,7 +30,7 @@ jobs:
           repository: ${{ github.repository_owner }}/shorts-assets
           token: ${{ secrets.ASSETS_TOKEN }}
           path: private-assets
-      - run: mkdir -p ~/mixamo && cp -r private-assets/mixamo/* ~/mixamo/ 2>/dev/null; ls ~/mixamo || true
+      - run: mkdir -p ~/mixamo out; (cp -r private-assets/mixamo/* ~/mixamo/ 2>/dev/null || true); ls ~/mixamo
       - run: bash blender/setup.sh
       - name: Download libraries
         run: python3 blender/polyhaven.py prefetch && python3 blender/library.py prefetch
