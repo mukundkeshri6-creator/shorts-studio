@@ -24,6 +24,7 @@ def arg(name, default=None):
 ENGINE = arg("--engine", "CYCLES").upper()
 OUT = os.path.abspath(arg("--out", "renders"))
 FAST = "--fast" in ARGV
+WIDE = "--wide" in ARGV  # 16:9 long videos
 FPS = 24
 os.makedirs(OUT, exist_ok=True)
 scene = bpy.context.scene
@@ -447,7 +448,7 @@ def label(cam, text, frame_in, dist=2.0, height=0.62, size=0.085, color=(1.0, 0.
     cu.body = text
     cu.align_x, cu.align_y = "CENTER", "CENTER"
     half_h = dist * 12.0 / cam.data.lens
-    frame_w = 2 * half_h * 9 / 16
+    frame_w = 2 * half_h * (16 / 9 if WIDE else 9 / 16)
     cu.size = size * 0.9 * 2 * half_h  # letter height as a share of the frame height
     cu.extrude = 0.02 * cu.size
     ob = bpy.data.objects.new("Label", cu)
@@ -551,7 +552,8 @@ def smooth_keys(*idblocks):
 def render_setup(f0, f1):
     scene.render.fps = FPS
     scene.frame_start, scene.frame_end = f0, f1
-    scene.render.resolution_x, scene.render.resolution_y = (540, 960) if FAST else (1080, 1920)
+    w, h = (540, 960) if FAST else (1080, 1920)
+    scene.render.resolution_x, scene.render.resolution_y = (h, w) if WIDE else (w, h)
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"

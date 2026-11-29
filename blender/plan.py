@@ -26,7 +26,7 @@ for i, sc in enumerate(story["scenes"], 1):
         t = timing["scenes"][i - 1]
         dur = t["end"] - t["start"]
     else:
-        dur = len(sc["narration"].split()) / 3.9 + 0.35
+        dur = len(sc["narration"].split()) / story.get("wps", 3.9) + 0.35
     n = max(24, round(dur * FPS))
     if mode == "preview":
         entries.append({"shot": i, "chunk": 0, "chunks": 1, "still": str(max(1, int(n * 0.6)))})

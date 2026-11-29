@@ -106,17 +106,18 @@ jobs:
           mkdir -p out
           ls frames/*.png
           ffmpeg -hide_banner -loglevel error -y -pattern_type glob -i 'frames/s*.png' \
-            -vf "scale=270:480,tile=6x3:padding=6:color=black" -frames:v 1 out/preview.jpg
+            -vf "scale=w='if(gt(iw,ih),480,270)':h='if(gt(iw,ih),270,480)',tile=6x8:padding=6:color=black" -frames:v 1 out/preview.jpg
           cp frames/*.png out/
       - name: Clips + final video
         if: inputs.mode == 'full'
         run: |
           P="projects/${{ inputs.project }}"
           mkdir -p "$P/clips" out
+          SIZE=$(python3 -c "import json;s=json.load(open('$P/story.json',encoding='utf-8-sig'));print('1920:1080' if s.get('aspect')=='16:9' else '1080:1920')")
           for s in $(ls frames/*.png | sed -E 's#.*/s([0-9]+)_[0-9]+\.png#\1#' | sort -u); do
             first=$(ls frames/s${s}_*.png | head -1 | sed -E 's#.*_([0-9]+)\.png#\1#')
             ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number $((10#$first)) \
-              -i "frames/s${s}_%04d.png" -vf "scale=1080:1920:flags=lanczos,format=yuv420p" \
+              -i "frames/s${s}_%04d.png" -vf "scale=$SIZE:flags=lanczos,format=yuv420p" \
               -c:v libx264 -crf 18 "$P/clips/scene${s}.mp4"
           done
           cp "$P"/clips/*.mp4 out/

@@ -230,6 +230,50 @@ def words_from_alignment(text, starts, ends):
     return words
 
 
+def align_voice(text, audio):
+    """Word timings for a narration someone recorded (ElevenLabs, own voice...): transcribe it with
+    faster-whisper, match its words to the script words, interpolate the gaps. Returns per-character times."""
+    import difflib
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        die("pip install faster-whisper")
+    model = WhisperModel("small.en", device="cpu", compute_type="int8")
+    segs, _ = model.transcribe(str(audio), word_timestamps=True, language="en")
+    heard = [(w.word, w.start, w.end) for sg in segs for w in sg.words]
+    norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())  # noqa: E731
+    script = [(m.start(), m.end(), norm(m.group())) for m in re.finditer(r"\S+", text)]
+    sm = difflib.SequenceMatcher(a=[x[2] for x in script], b=[norm(h[0]) for h in heard], autojunk=False)
+    t0 = [None] * len(script)
+    t1 = [None] * len(script)
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            t0[blk.a + k], t1[blk.a + k] = heard[blk.b + k][1], heard[blk.b + k][2]
+    print(f"  aligned {sum(x is not None for x in t0)}/{len(script)} script words to the recording")
+    known = [i for i, v in enumerate(t0) if v is not None]
+    if not known:
+        die("could not match the recording to the script text")
+    for i in range(len(script)):  # fill unmatched words by interpolating between matched neighbours
+        if t0[i] is None:
+            lo = max([k for k in known if k < i], default=None)
+            hi = min([k for k in known if k > i], default=None)
+            if lo is None:
+                t0[i] = t1[i] = t0[hi]
+            elif hi is None:
+                t0[i] = t1[i] = t1[lo]
+            else:
+                f = (i - lo) / (hi - lo)
+                t0[i] = t1[i] = t1[lo] + (t0[hi] - t1[lo]) * f
+    starts, ends = [0.0] * len(text), [0.0] * len(text)
+    for (a, b, _), x, y in zip(script, t0, t1):
+        for c in range(a, b):
+            starts[c], ends[c] = x, y
+    for c in range(1, len(text)):  # spaces take the time of the previous word end
+        if text[c] == " ":
+            starts[c], ends[c] = ends[c - 1], ends[c - 1]
+    return starts, ends
+
+
 def edge_voice(text, voice, rate, audio):
     """Free Microsoft Edge neural voice (pip install edge-tts). Returns per-character start/end times."""
     import asyncio
@@ -309,6 +353,13 @@ def cmd_voice(name, placeholder=False):
             t += dur + 0.06
         total = t + 0.3
         ffmpeg("-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{total:.2f}", "-q:a", "9", audio)
+    elif s.get("voice_engine") == "import":
+        src = next((d / f for f in ("voice.mp3", "voice.wav", "voice.m4a", "voice.mp4") if (d / f).exists()), None)
+        if not src:
+            die(f"put your narration file at {d / 'voice.mp3'}")
+        ffmpeg("-i", src, "-vn", "-ac", "1", "-ar", "44100", "-b:a", "192k", audio)
+        starts, ends = align_voice(text, audio)
+        total = probe_duration(audio) or ends[-1] + 0.3
     elif s.get("voice_engine", "edge") == "edge" or not os.environ.get("ELEVENLABS_API_KEY"):
         starts, ends, total = edge_voice(text, s.get("edge_voice", "en-US-ChristopherNeural"),
                                          s.get("edge_rate", "+6%"), audio)
@@ -369,7 +420,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Arial Black,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,7,3,2,60,60,560,1
+Style: Cap,Arial Black,{92 if H > W else 64},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,{7 if H > W else 5},3,2,60,60,{560 if H > W else 70},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -397,9 +448,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     path.write_text(head + "\n".join(out) + "\n", encoding="utf-8")
 
 
+def set_aspect(s):
+    global W, H
+    W, H = (1920, 1080) if s.get("aspect") == "16:9" else (1080, 1920)
+
+
 def cmd_build(name):
     d = project_dir(name)
     s = load_story(d)
+    set_aspect(s)
     build = d / "build"
     tf = build / "timing.json"
     if not tf.exists():
