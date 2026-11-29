@@ -29,9 +29,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/phcache
-          key: polyhaven-${{ hashFiles('blender/polyhaven.py') }}
+          key: library-${{ hashFiles('blender/library.py', 'blender/polyhaven.py') }}
       - name: Poly Haven assets (download once, cached)
-        run: python3 blender/polyhaven.py prefetch
+        run: python3 blender/polyhaven.py prefetch && python3 blender/library.py prefetch
       - id: m
         run: |
           m=$(python3 blender/plan.py "${{ inputs.project }}" "${{ inputs.mode }}" "${{ inputs.shots }}")
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: ~/phcache
-          key: polyhaven-${{ hashFiles('blender/polyhaven.py') }}
+          key: library-${{ hashFiles('blender/library.py', 'blender/polyhaven.py') }}
       - name: Private Mixamo clips (optional)
         if: env.ASSETS_TOKEN != ''
         uses: actions/checkout@v4
