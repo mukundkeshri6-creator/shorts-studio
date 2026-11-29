@@ -342,10 +342,10 @@ def s05():  # The air around it instantly heats to fifty thousand degrees Fahren
         scene.collection.objects.link(h)
     key_value(flash, "energy", [(F0, 600), (F1, 600)], idblock=flash)
     p = Vector((0.0, 0.0, hz + 1.4))
-    key_camera(cam, F0, (p.x + 0.9, -1.1, p.z - 0.2), (p.x, 0, p.z), lens=35)
-    key_camera(cam, F1, (p.x + 0.6, -0.75, p.z - 0.1), (p.x, 0, p.z), lens=35)
+    key_camera(cam, F0, (p.x + 2.0, -2.6, p.z - 0.6), (p.x, 0, p.z), lens=35)
+    key_camera(cam, F1, (p.x + 1.5, -2.0, p.z - 0.4), (p.x, 0, p.z), lens=35)
     smooth_keys(cam)
-    label(cam, "50,000°F", int(N * 0.55), dist=0.6, color=(1.0, 0.55, 0.2))
+    label(cam, "50,000°F", int(N * 0.55), dist=1.0, color=(1.0, 0.55, 0.2))
 
 
 def s06():  # That's around five times hotter than the surface of the sun.
@@ -637,11 +637,11 @@ def s13():  # At the same moment, the thunder can burst your eardrums.
     key_value(flash, "energy", [(F0, 150), (F1, 150)], idblock=flash)
     for i, f in enumerate(range(F0, F1 + 1, 3)):
         a = 0.006 * (1 if i % 2 else -1)
-        key_camera(cam, f, (0.5 + a, -0.42, hz - 0.08 + a), ear, lens=40, roll=a * 60)
+        key_camera(cam, f, (0.75 + a, -0.6, hz - 0.05 + a), ear, lens=40, roll=a * 60)
     cam.data.dof.use_dof = True
-    cam.data.dof.focus_distance = 0.6
-    cam.data.dof.aperture_fstop = 2.5
-    label(cam, "BOOM", int(N * 0.5), dist=0.25, color=(1, 1, 1))
+    cam.data.dof.focus_distance = 0.95
+    cam.data.dof.aperture_fstop = 6.0
+    label(cam, "BOOM", int(N * 0.5), dist=0.5, color=(1, 1, 1))
 
 
 def fall_keys(rig, f0, f1, back=True):
@@ -738,7 +738,7 @@ def s15():  # Within an hour, red, fern-shaped patterns spread across your skin.
     key_camera(cam, F0, (0.0, -0.35, 0.95), (-0.1, -0.1, 0), lens=35)
     key_camera(cam, F1, (0.0, -0.3, 0.8), (-0.1, -0.1, 0), lens=35)
     smooth_keys(cam)
-    label(cam, "WITHIN 1 HOUR", 4, dist=0.4)
+    label(cam, "WITHIN 1 HOUR", 4, dist=0.4, color=(0.08, 0.05, 0.06))
 
 
 def s16():  # They fade in a day or two.
@@ -755,7 +755,7 @@ def s16():  # They fade in a day or two.
     key_camera(cam, F0, (0.0, -0.3, 0.8), (-0.1, -0.1, 0), lens=35)
     key_camera(cam, F1, (0.0, -0.32, 0.88), (-0.1, -0.1, 0), lens=35)
     smooth_keys(cam)
-    label(cam, "1–2 DAYS", 4, dist=0.4)
+    label(cam, "1–2 DAYS", 4, dist=0.4, color=(0.08, 0.05, 0.06))
 
 
 def s17():  # And the strangest part?
@@ -764,8 +764,8 @@ def s17():  # And the strangest part?
     fall_keys(rig, F0 - 30, F0 - 1)
     key_value(flash, "energy", [(F0, 0), (F1, 0)], idblock=flash)
     face = Vector((0, 1.62, 0.2))
-    key_camera(cam, F0, (0.9, 0.2, 1.6), face, lens=30)
-    key_camera(cam, F1, (0.45, 0.9, 0.75), face, lens=34)
+    key_camera(cam, F0, (0.5, 0.6, 1.5), face, lens=30)
+    key_camera(cam, F1, (0.3, 1.05, 0.95), face, lens=32)
     smooth_keys(cam)
 
 

@@ -315,7 +315,7 @@ def key_grow(obs, f0, f1):
         o.data.keyframe_insert("bevel_factor_end", frame=f1)
 
 
-def label(cam, text, frame_in, dist=2.0, height=0.62, size=0.05, color=(1.0, 0.85, 0.25), frame_out=None):
+def label(cam, text, frame_in, dist=2.0, height=0.62, size=0.085, color=(1.0, 0.85, 0.25), frame_out=None):
     """Big glowing on-screen text parented to the camera (upper third), pops in at frame_in."""
     cu = bpy.data.curves.new("Label", "FONT")
     cu.body = text
