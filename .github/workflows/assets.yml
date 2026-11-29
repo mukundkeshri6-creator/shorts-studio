@@ -42,7 +42,7 @@ jobs:
         run: |
           for t in ${{ inputs.tests }}; do
             xvfb-run -a ~/blender/blender -b -P blender/test_assets.py -- --out out --fast --test $t 2>&1 \
-              | grep -E "^\[(anatomy|mixamo|test|face|polyhaven)\]|Error|Traceback" || true
+              | grep -E "^\[(anatomy|mixamo|test|face|polyhaven|debug|fit)\]|Error|Traceback" || true
           done
           ls out
       - uses: actions/upload-artifact@v4
