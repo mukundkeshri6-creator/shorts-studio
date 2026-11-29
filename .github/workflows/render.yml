@@ -8,6 +8,9 @@ on:
       engine:
         description: EEVEE or CYCLES
         default: EEVEE
+      args:
+        description: extra script args (e.g. --fast)
+        default: ""
 
 jobs:
   render:
@@ -27,10 +30,10 @@ jobs:
           set -o pipefail
           start=$(date +%s)
           xvfb-run -a -s "-screen 0 1280x1024x24" ~/blender/blender -b -P "${{ inputs.script }}" -- \
-            --engine "${{ inputs.engine }}" --out renders 2>&1 | tee renders/log.txt
+            --engine "${{ inputs.engine }}" --out renders ${{ inputs.args }} 2>&1 | tee renders/log.txt
           echo "render seconds: $(( $(date +%s) - start ))" | tee -a renders/log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: renders
+          name: renders-${{ inputs.engine }}${{ inputs.args }}
           path: renders/

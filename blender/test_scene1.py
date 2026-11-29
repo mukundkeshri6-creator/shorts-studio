@@ -54,10 +54,12 @@ def pick(subdir, keywords, ext="mhclo"):
     items = AssetService.get_asset_list(asset_subdir=subdir, asset_type=ext)
     names = sorted(items.keys())
     print(f"[assets] {subdir}: {len(names)} -> {', '.join(names)[:900]}")
-    for kw in keywords:
-        for n in names:
-            if kw in n.lower():
-                return items[n]["full_path"]
+    for kw in keywords:  # exact label first, then prefix (avoids "male" matching "female")
+        for test in (lambda n: n.lower() == kw, lambda n: n.lower().startswith(kw)):
+            for n in names:
+                if test(n):
+                    print(f"[assets] {subdir}: using {n}")
+                    return items[n]["full_path"]
     return None
 
 
@@ -71,7 +73,7 @@ for k, v in {"gender": 1.0, "age": 0.5, "muscle": 0.6, "weight": 0.5, "height": 
 TargetService.reapply_macro_details(human)
 rig = HumanService.add_builtin_rig(human, "default")
 
-skin = pick("skins", ["young_caucasian_male", "caucasian_male", "male", "default"], ext="mhmat")
+skin = pick("skins", ["young caucasian male", "young asian male", "middleage caucasian male"], ext="mhmat")
 if skin:
     try:
         HumanService.set_character_skin(skin, human, skin_type="ENHANCED_SSS")
@@ -82,8 +84,8 @@ for subdir, kws, atype in [
     ("eyes", ["high-poly", "low-poly"], "Eyes"),
     ("eyebrows", ["eyebrow001", "eyebrow"], "Eyebrows"),
     ("eyelashes", ["eyelashes01", "eyelash"], "Eyelashes"),
-    ("teeth", ["teeth"], "Teeth"),
-    ("hair", ["short02", "short", "bob"], "Hair"),
+    ("teeth", ["teeth base", "teeth"], "Teeth"),
+    ("hair", ["short02", "short04", "short"], "Hair"),
 ]:
     p = pick(subdir, kws)
     if p:
@@ -92,21 +94,14 @@ for subdir, kws, atype in [
         except Exception:
             traceback.print_exc()
 
-before = set(bpy.data.objects)
-for kws in (["hoodie", "sweater", "casualsuit", "shirt", "tshirt"], ["jeans", "pants", "trouser"],
-            ["shoe", "sneaker", "boot"]):
+OUTFIT = os.environ.get("OUTFIT", "male casualsuit02")
+for kws in ([OUTFIT, "male casualsuit01"], ["shoes01", "shoes"]):
     p = pick("clothes", kws)
     if p:
         try:
             HumanService.add_mhclo_asset(p, human, asset_type="Clothes")
         except Exception:
             traceback.print_exc()
-# tint the top garment red (first added clothes object)
-clothes = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
-if clothes:
-    red = mat("RedHoodie", (0.55, 0.03, 0.03), rough=0.85)
-    clothes[0].data.materials.clear()
-    clothes[0].data.materials.append(red)
 
 
 # arms down from the A-pose: rotate each upper arm toward world -Z
@@ -121,13 +116,12 @@ def point_bone_down(pb, outward):
 
 if rig:
     print("[rig] bones:", ", ".join(b.name for b in rig.pose.bones)[:1200])
-    for side, out in (("L", 0.18), ("R", -0.18)):
-        for name in (f"upperarm01.{side}", f"upperarm02.{side}"):
-            pb = rig.pose.bones.get(name)
+    for side, out in (("L", 0.12), ("R", -0.12)):
+        for _ in range(3):  # iterate: the rest roll makes one step inexact
+            pb = rig.pose.bones.get(f"upperarm01.{side}")
             if pb:
                 point_bone_down(pb, out)
                 bpy.context.view_layer.update()
-                break
 
 bpy.context.view_layer.update()
 head_z = max((human.matrix_world @ v.co).z for v in human.data.vertices)
@@ -169,13 +163,48 @@ bg.inputs["Strength"].default_value = 1.0
 
 # distant tree line silhouettes for depth
 random.seed(4)
-dark = mat("TreeDark", (0.01, 0.02, 0.01), rough=1)
-for i in range(40):
-    x = random.uniform(-60, 60)
-    y = random.uniform(45, 70)
-    h = random.uniform(5, 11)
-    bpy.ops.mesh.primitive_cone_add(radius1=h * 0.35, depth=h, location=(x, y, h / 2))
-    bpy.context.object.data.materials.append(dark)
+leaf = mat("Leaves", (0.015, 0.035, 0.015), rough=0.9)
+bark = mat("Bark", (0.03, 0.02, 0.015), rough=1)
+for i in range(55):
+    x = random.uniform(-70, 70)
+    y = random.uniform(40, 80)
+    h = random.uniform(6, 13)
+    bpy.ops.mesh.primitive_cylinder_add(radius=h * 0.025, depth=h * 0.35, location=(x, y, h * 0.17), vertices=8)
+    bpy.context.object.data.materials.append(bark)
+    if random.random() < 0.5:  # pine: three stacked cones
+        for k in range(3):
+            r = h * (0.32 - k * 0.08)
+            bpy.ops.mesh.primitive_cone_add(radius1=r, depth=h * 0.45, vertices=10,
+                                            location=(x, y, h * (0.35 + k * 0.2)))
+            bpy.context.object.data.materials.append(leaf)
+    else:  # broadleaf: lumpy spheres
+        for k in range(4):
+            bpy.ops.mesh.primitive_ico_sphere_add(radius=h * random.uniform(0.18, 0.26), subdivisions=2,
+                location=(x + random.uniform(-1, 1) * h * 0.15, y + random.uniform(-1, 1) * h * 0.1,
+                          h * random.uniform(0.55, 0.8)))
+            bpy.context.object.data.materials.append(leaf)
+
+# rain: thin streaks around the camera area
+rain_mat = mat("Rain", (0.7, 0.75, 0.85), rough=0.1, emit=(0.6, 0.7, 0.9), strength=0.6)
+for attr, val in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+    try:
+        setattr(rain_mat, attr, val)
+    except Exception:
+        pass
+rain_mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.35
+verts, faces = [], []
+rr = random.Random(11)
+for i in range(2500):
+    x, y, z = rr.uniform(-6, 6), rr.uniform(-8, 6), rr.uniform(0, 7)
+    L, w = rr.uniform(0.25, 0.5), 0.004
+    b = len(verts)
+    verts += [(x - w, y, z), (x + w, y, z), (x + w + 0.03, y, z + L), (x - w + 0.03, y, z + L)]
+    faces.append((b, b + 1, b + 2, b + 3))
+rm = bpy.data.meshes.new("Rain")
+rm.from_pydata(verts, [], faces)
+rain = bpy.data.objects.new("Rain", rm)
+rain.data.materials.append(rain_mat)
+scene.collection.objects.link(rain)
 
 # ------------------------------------------------------------------ lightning bolt
 top = Vector((1.2, 6.0, 40.0))
@@ -209,18 +238,18 @@ def make_bolt(points, radius, name):
     return ob
 
 
-glow = mat("Bolt", (1, 1, 1), emit=(0.75, 0.85, 1.0), strength=60)
-main = bolt_points(top, hit, 28, 2.2, 7)
-make_bolt(main, 0.035, "Bolt").data.materials.append(glow)
-for k, idx in enumerate((6, 11, 17)):
+glow = mat("Bolt", (1, 1, 1), emit=(0.8, 0.88, 1.0), strength=25)
+main = bolt_points(top, hit, 70, 1.6, 7)
+make_bolt(main, 0.012, "Bolt").data.materials.append(glow)
+for k, idx in enumerate((10, 18, 27, 38, 47)):
     a = main[idx]
-    b = a + Vector((random.uniform(-6, 6), random.uniform(-3, 3), -random.uniform(5, 9)))
-    make_bolt(bolt_points(a, b, 10, 1.2, 20 + k), 0.015, f"Branch{k}").data.materials.append(glow)
+    b = a + Vector((random.uniform(-5, 5), random.uniform(-2, 2), -random.uniform(3, 7)))
+    make_bolt(bolt_points(a, b, 22, 0.7, 20 + k), 0.005, f"Branch{k}").data.materials.append(glow)
 
 # ------------------------------------------------------------------ lights
 bpy.ops.object.light_add(type="POINT", location=(0.1, -0.3, head_z + 0.4))
 flash = bpy.context.object.data
-flash.energy = 4000
+flash.energy = 350
 flash.color = (0.75, 0.85, 1.0)
 flash.shadow_soft_size = 0.3
 bpy.ops.object.light_add(type="SUN", rotation=(math.radians(60), 0, math.radians(30)))
@@ -235,15 +264,17 @@ fill.data.color = (0.5, 0.6, 1.0)
 fill.rotation_euler = (math.radians(60), 0, math.radians(-35))
 
 # ------------------------------------------------------------------ render settings
-scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
+FAST = "--fast" in argv  # half size, light settings: the speed we'd use for full videos
+scene.render.resolution_x, scene.render.resolution_y = (540, 960) if FAST else (1080, 1920)
 scene.render.image_settings.file_format = "PNG"
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 if ENGINE.upper().startswith("CYCLES"):
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 96
+    scene.cycles.samples = 24 if FAST else 96
     scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 4
 else:
     for name in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
         try:
@@ -252,7 +283,8 @@ else:
         except TypeError:
             continue
     ee = scene.eevee
-    for attr, val in (("taa_render_samples", 64), ("use_shadows", True), ("use_raytracing", True)):
+    for attr, val in (("taa_render_samples", 12 if FAST else 64), ("use_shadows", True),
+                      ("use_raytracing", not FAST)):
         if hasattr(ee, attr):
             setattr(ee, attr, val)
 print("[render] engine:", scene.render.engine)
@@ -266,8 +298,8 @@ glare = ct.nodes.new("CompositorNodeGlare")
 glare.glare_type = "FOG_GLOW"
 try:
     glare.quality = "HIGH"
-    glare.threshold = 1.0
-    glare.size = 8
+    glare.threshold = 3.0
+    glare.size = 7
 except Exception:
     pass
 ct.links.new(rl.outputs["Image"], glare.inputs["Image"])
@@ -295,8 +327,15 @@ shots["test_close"].data.dof.use_dof = True
 shots["test_close"].data.dof.focus_distance = 1.45
 shots["test_close"].data.dof.aperture_fstop = 2.0
 
+import time
+tag = f"{ENGINE.lower()}{'_fast' if FAST else ''}"
 for name, cam in shots.items():
     scene.camera = cam
-    scene.render.filepath = os.path.join(OUT, name + ".png")
+    scene.render.filepath = os.path.join(OUT, f"{name}_{tag}.png")
+    t0 = time.time()
     bpy.ops.render.render(write_still=True)
-    print("[render] wrote", scene.render.filepath)
+    print(f"[render] wrote {scene.render.filepath} in {time.time() - t0:.1f}s")
+    # second render of the same frame = steady-state per-frame cost (shaders compiled)
+    t0 = time.time()
+    bpy.ops.render.render(write_still=False)
+    print(f"[timing] {name} {tag} steady frame: {time.time() - t0:.1f}s")
