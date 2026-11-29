@@ -1,0 +1,109 @@
+name: video
+# Whole video on GitHub, laptop can be off:
+#   preview = one still per shot (quick check, ~10 min)
+#   full    = every frame of every shot on many machines -> clips -> voice + captions -> final.mp4
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        default: lightning-3d
+      script:
+        default: blender/shots/lightning.py
+      mode:
+        description: preview or full
+        default: preview
+      shots:
+        description: only these shots, e.g. 1,4,12 (blank = all)
+        default: ""
+      args:
+        description: render args (--fast = half size, upscaled)
+        default: "--fast"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          m=$(python3 blender/plan.py "${{ inputs.project }}" "${{ inputs.mode }}" "${{ inputs.shots }}")
+          echo "$m" | python3 -c "import json,sys; e=json.load(sys.stdin)['include']; print(len(e), 'jobs')"
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: shot ${{ matrix.shot }} part ${{ matrix.chunk }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/cache
+          key: blender45-mhassets-v1
+      - run: bash blender/setup.sh
+      - name: Render
+        run: |
+          mkdir -p frames
+          STILL=""
+          if [ -n "${{ matrix.still }}" ]; then STILL="--still ${{ matrix.still }}"; fi
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x1024x24" ~/blender/blender -b -P "${{ inputs.script }}" -- \
+            --shot ${{ matrix.shot }} --engine CYCLES --out frames --chunk ${{ matrix.chunk }} \
+            --chunks ${{ matrix.chunks }} ${{ inputs.args }} $STILL \
+            2>&1 | tee frames/log_s${{ matrix.shot }}_${{ matrix.chunk }}.txt | grep -E "^\[(shot|render|timing)|Error|Traceback|rror:" || true
+          test -n "$(ls frames/*.png 2>/dev/null)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frames-${{ matrix.shot }}-${{ matrix.chunk }}
+          path: frames/
+          retention-days: 2
+
+  assemble:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+      - name: Preview sheet
+        if: inputs.mode == 'preview'
+        run: |
+          mkdir -p out
+          ls frames/*.png
+          ffmpeg -hide_banner -loglevel error -y -pattern_type glob -i 'frames/s*.png' \
+            -vf "scale=270:480,tile=6x3:padding=6:color=black" -frames:v 1 out/preview.jpg
+          cp frames/*.png out/
+      - name: Clips + final video
+        if: inputs.mode == 'full'
+        run: |
+          P="projects/${{ inputs.project }}"
+          mkdir -p "$P/clips" out
+          for s in $(ls frames/*.png | sed -E 's#.*/s([0-9]+)_[0-9]+\.png#\1#' | sort -u); do
+            first=$(ls frames/s${s}_*.png | head -1 | sed -E 's#.*_([0-9]+)\.png#\1#')
+            ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number $((10#$first)) \
+              -i "frames/s${s}_%04d.png" -vf "scale=1080:1920:flags=lanczos,format=yuv420p" \
+              -c:v libx264 -crf 18 "$P/clips/scene${s}.mp4"
+          done
+          cp "$P"/clips/*.mp4 out/
+          if [ -f "$P/build/timing.json" ]; then
+            python3 pipeline.py build "${{ inputs.project }}" && cp "$P/final.mp4" out/final.mp4
+          fi
+          grep -h "\[timing\]" frames/log_*.txt | awk '{s+=$4; n++} END {printf "frames %d, avg %.1fs/frame, %.0f machine-min\n", n, s/n, s/60}' | tee out/timing.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.mode }}
+          path: out/
+          retention-days: 7

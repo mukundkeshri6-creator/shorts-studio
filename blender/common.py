@@ -304,6 +304,42 @@ def lightning(top, hit, seed=7):
     return obs, glow
 
 
+def key_grow(obs, f0, f1):
+    """Bolt leader descending: each curve draws from its start to its end between f0 and f1."""
+    for o in obs:
+        o.data.bevel_factor_mapping_end = "SPLINE"
+        o.data.bevel_factor_end = 0.0
+        o.data.keyframe_insert("bevel_factor_end", frame=f0)
+        o.data.bevel_factor_end = 1.0
+        o.data.keyframe_insert("bevel_factor_end", frame=f1)
+
+
+def label(cam, text, frame_in, dist=2.0, height=0.62, size=0.11, color=(1.0, 0.85, 0.25), frame_out=None):
+    """Big glowing on-screen text parented to the camera (upper third), pops in at frame_in."""
+    cu = bpy.data.curves.new("Label", "FONT")
+    cu.body = text
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    cu.size = size * dist
+    cu.extrude = 0.004 * dist
+    ob = bpy.data.objects.new("Label", cu)
+    scene.collection.objects.link(ob)
+    ob.parent = cam
+    half_h = dist * 12.0 / cam.data.lens
+    ob.location = (0, height * half_h, -dist)
+    m = mat("LabelMat", color, rough=0.4, emit=color, strength=4.0)
+    ob.data.materials.append(m)
+    ob.scale = (0, 0, 0)
+    ob.keyframe_insert("scale", frame=frame_in - 1)
+    for df, s in ((2, 1.18), (5, 1.0)):
+        ob.scale = (s, s, s)
+        ob.keyframe_insert("scale", frame=frame_in + df)
+    if frame_out:
+        ob.keyframe_insert("scale", frame=frame_out - 3)
+        ob.scale = (0, 0, 0)
+        ob.keyframe_insert("scale", frame=frame_out)
+    return ob
+
+
 def key_visible(obs, frames_on):
     """frames_on: list of (start, end) ranges where the objects render."""
     allf = sorted({f for a, b in frames_on for f in (a - 1, a, b, b + 1)})
