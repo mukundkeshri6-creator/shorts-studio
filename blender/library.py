@@ -190,7 +190,8 @@ def mixamo_drive(rig, name, start=1, speed=1.0, in_place=False):
         return None
     src.hide_render = True
     src.hide_viewport = True
-    src.matrix_world = rig.matrix_world.copy()
+    src.location = rig.location.copy()  # keep the FBX import's own scale (Mixamo files are in cm)
+    src.rotation_euler.z += rig.rotation_euler.z
     act = src.animation_data.action if src.animation_data else None
     f0, f1 = (int(act.frame_range[0]), int(act.frame_range[1])) if act else (1, 1)
     if act:  # retime: clip frame f0 -> scene frame `start`

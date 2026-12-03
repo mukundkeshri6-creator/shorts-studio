@@ -84,10 +84,15 @@ elif TEST == 5:
     key_camera(cam, 1, (1.5, -3.6, 1.1), (0, 0, 0.9), lens=30)
     name = next((n for n in ("Falling Back Death", "Walking", "Standing Up") if mixamo_file(n)), None)
     res = mixamo_drive(rig, name, start=1) if name else None
-    STILL = (1 + res[1]) // 2 if res else 1
 
 render_setup(1, 1)
-scene.frame_set(STILL if TEST == 5 else 1)
-scene.render.filepath = os.path.join(OUT, f"test{TEST}.png")
-bpy.ops.render.render(write_still=True)
-print("[test] wrote", scene.render.filepath)
+frames = [1]
+if TEST == 5 and res:
+    frames = [max(1, int(res[1] * k)) for k in (0.15, 0.45, 0.75, 1.0)]
+for i, f in enumerate(frames):
+    scene.frame_set(f)
+    if TEST == 5:
+        print(f"[mixamo] frame {f}: hips at", tuple(round(v, 2) for v in (rig.matrix_world @ rig.pose.bones[0].head)))
+    scene.render.filepath = os.path.join(OUT, f"test{TEST}{'abcd'[i] if len(frames) > 1 else ''}.png")
+    bpy.ops.render.render(write_still=True)
+    print("[test] wrote", scene.render.filepath)
