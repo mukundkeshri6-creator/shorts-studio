@@ -548,7 +548,30 @@ def cmd_build(name):
             mix.append(f"[s{n}]")
             n += 1
     filt.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[a]")
-    filt.append("[0:v]subtitles=captions.ass[v]")
+    # info cards: per scene "cards": [{"style": card|timer|stamp, "title", "sub", "t" or "frac", "dur",
+    #                                    "pos": [x, y], "point": [x, y]}]  (positions are 0-1 of the frame)
+    vlab = "[0:v]"
+    card_root = build / "cards"
+    if any(sc.get("cards") for sc in s["scenes"]):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import shutil
+        from cards import render as render_card
+        shutil.rmtree(card_root, ignore_errors=True)
+        k = 0
+        for i, sc in enumerate(s["scenes"]):
+            st = timing["scenes"][i]
+            for spec in sc.get("cards") or []:
+                off = spec.get("t", spec.get("frac", 0.15) * (st["end"] - st["start"]))
+                at = st["start"] + off
+                x, y, nfr = render_card(spec, W, H, FPS, str(card_root / f"c{k:03d}"))
+                inputs += ["-framerate", str(FPS), "-i", str(card_root / f"c{k:03d}" / "c_%04d.png")]
+                filt.append(f"[{n}:v]setpts=PTS-STARTPTS+{at:.3f}/TB[cd{k}]")
+                filt.append(f"{vlab}[cd{k}]overlay={x}:{y}:eof_action=pass[vc{k}]")
+                vlab = f"[vc{k}]"
+                n += 1
+                k += 1
+        print(f"  {k} info cards")
+    filt.append(f"{vlab}subtitles=captions.ass[v]")
     out = d / "final.mp4"
     ffmpeg(*inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-map", "[a]",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",

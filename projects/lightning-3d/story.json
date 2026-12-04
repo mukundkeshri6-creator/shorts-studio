@@ -29,6 +29,18 @@
           "frac": 0.55,
           "vol": 0.6
         }
+      ],
+      "cards": [
+        {
+          "title": "Open field",
+          "sub": "the worst place to be in a storm",
+          "frac": 0.35,
+          "dur": 2.0,
+          "pos": [
+            0.5,
+            0.17
+          ]
+        }
       ]
     },
     {
@@ -38,6 +50,22 @@
           "file": "assets/sfx/crackle.wav",
           "frac": 0.45,
           "vol": 0.25
+        }
+      ],
+      "cards": [
+        {
+          "title": "Static charge",
+          "sub": "building up in your body",
+          "frac": 0.3,
+          "dur": 1.8,
+          "pos": [
+            0.5,
+            0.72
+          ],
+          "point": [
+            0.52,
+            0.42
+          ]
         }
       ]
     },
@@ -58,6 +86,14 @@
           "file": "assets/sfx/zap.wav",
           "frac": 0.6,
           "vol": 0.5
+        }
+      ],
+      "cards": [
+        {
+          "style": "timer",
+          "title": "< 0.001 sec",
+          "frac": 0.45,
+          "dur": 2.4
         }
       ]
     },
@@ -99,6 +135,18 @@
           "t": 0.0,
           "vol": 0.55
         }
+      ],
+      "cards": [
+        {
+          "title": "Most current",
+          "sub": "stays outside your body",
+          "frac": 0.25,
+          "dur": 1.8,
+          "pos": [
+            0.5,
+            0.17
+          ]
+        }
       ]
     },
     {
@@ -138,6 +186,22 @@
           "file": "assets/sfx/hiss_pop.wav",
           "frac": 0.49,
           "vol": 0.8
+        }
+      ],
+      "cards": [
+        {
+          "title": "Steam explosion",
+          "sub": "blasts your shoes off",
+          "frac": 0.45,
+          "dur": 2.2,
+          "pos": [
+            0.5,
+            0.17
+          ],
+          "point": [
+            0.5,
+            0.72
+          ]
         }
       ]
     },
@@ -189,11 +253,27 @@
           "t": 0.0,
           "vol": 0.35
         }
+      ],
+      "cards": [
+        {
+          "style": "timer",
+          "title": "1 hour later",
+          "frac": 0.05,
+          "dur": 5.0
+        }
       ]
     },
     {
       "narration": "They fade in a day or two.",
-      "sfx": []
+      "sfx": [],
+      "cards": [
+        {
+          "style": "timer",
+          "title": "1-2 days later",
+          "frac": 0.05,
+          "dur": 1.8
+        }
+      ]
     },
     {
       "narration": "And the strangest part?",
