@@ -563,6 +563,16 @@ def cmd_build(name):
             for spec in sc.get("cards") or []:
                 off = spec.get("t", spec.get("frac", 0.15) * (st["end"] - st["start"]))
                 at = st["start"] + off
+                if spec.get("word"):  # pop in exactly when this word is spoken in the scene
+                    key = re.sub(r"[^a-z0-9]", "", spec["word"].lower())
+                    hit = next((w for w in timing["words"] if st["start"] - 0.05 <= w["start"] < st["end"]
+                                and key in re.sub(r"[^a-z0-9]", "", w["word"].lower())), None)
+                    if hit:
+                        at = hit["start"] - 0.05
+                    else:
+                        print(f"  (card word '{spec['word']}' not found in scene {i + 1})")
+                if "dur" not in spec:
+                    spec = dict(spec, dur=max(1.2, st["end"] - at - 0.1))
                 x, y, nfr = render_card(spec, W, H, FPS, str(card_root / f"c{k:03d}"))
                 inputs += ["-framerate", str(FPS), "-i", str(card_root / f"c{k:03d}" / "c_%04d.png")]
                 filt.append(f"[{n}:v]setpts=PTS-STARTPTS+{at:.3f}/TB[cd{k}]")
