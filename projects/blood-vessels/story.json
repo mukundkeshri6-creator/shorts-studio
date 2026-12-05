@@ -1,0 +1,37 @@
+{
+  "title": "How Long Are Your Blood Vessels?",
+  "voice_engine": "edge",
+  "edge_voice": "en-US-ChristopherNeural",
+  "edge_rate": "+18%",
+  "music": "assets/sfx/music.wav",
+  "music_volume": 0.1,
+  "scenes": [
+    {
+      "narration": "If you pulled every blood vessel out of your body and laid them end to end,"
+    },
+    {
+      "narration": "you've probably heard they'd wrap around the Earth two and a half times."
+    },
+    {
+      "narration": "But that number is a mistake from 1929."
+    },
+    {
+      "narration": "A scientist estimated it using a body with fifty kilos of pure muscle, packed with far more capillaries than real people have."
+    },
+    {
+      "narration": "Newer estimates say the real number is closer to nine to nineteen thousand kilometers."
+    },
+    {
+      "narration": "That's still enough to stretch from New York to Sydney."
+    },
+    {
+      "narration": "And almost all of it is capillaries, tubes so thin your blood cells have to squeeze through in single file."
+    },
+    {
+      "narration": "Your heart pushes blood through this entire network about once a minute while you rest."
+    },
+    {
+      "narration": "And it never stops. Not once. For your entire life."
+    }
+  ]
+}
