@@ -376,6 +376,10 @@ def s06():  # That's still enough to stretch from New York to Sydney.
     side = mid.cross(Vector((0, 0, 1))).normalized()
     cam = camera("Cam", lens=35)
     cam_keys(cam, [(F0, tuple(mid * 4.2 + side * 0.3), (0, 0, 0), 35), (F1, tuple(mid * 4.9), (0, 0, 0), 35)])
+    bpy.ops.object.light_add(type="SUN")
+    sun = bpy.context.object
+    sun.data.energy = 3.5
+    sun.rotation_euler = (-(mid + side * 0.5)).to_track_quat("-Z", "Y").to_euler()  # light the side we look at
 
 
 def s07():  # And almost all of it is capillaries, tubes so thin your blood cells have to squeeze through in single file.
