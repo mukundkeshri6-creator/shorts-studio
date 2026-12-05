@@ -164,7 +164,7 @@ def helix(turns, radius=1.12, tilt=23.0, height=1.3, n=None):
     pts = []
     for i in range(n + 1):
         t = i / n
-        a = 2 * math.pi * turns * t
+        a = 2 * math.pi * turns * t - math.pi / 2 - math.pi * turns * 0.5
         z = (t - 0.5) * height * min(1.0, turns / 2.5)
         r = math.sqrt(max(0.05, radius ** 2 - z ** 2))
         pts.append(Vector((r * math.cos(a), r * math.sin(a), z)))
@@ -268,7 +268,7 @@ def s01():  # If you pulled every blood vessel out of your body and laid them en
                    (F1, (2.0, -5.2, 1.1), (1.8, 0, 1.05), 30)])
 
 
-def earth_scene(turns_grow=None, cam_dist=4.2):
+def earth_scene(turns_grow=None, cam_dist=5.6):
     space()
     e = earth(1.0)
     e.rotation_euler.z = math.radians(-60)
@@ -328,7 +328,7 @@ def s04():  # A scientist estimated it using a body with fifty kilos of pure mus
             cur = cur + Vector((rnd.uniform(-0.06, 0.06), 0, rnd.uniform(-0.06, 0.06)))
             pts.append(cur.copy())
         cu = bpy.data.curves.new(f"C{k}", "CURVE")
-        cu.dimensions, cu.bevel_depth = "3D", 0.004
+        cu.dimensions, cu.bevel_depth = "3D", 0.0022
         sp = cu.splines.new("POLY")
         sp.points.add(len(pts) - 1)
         for p, pt in zip(sp.points, pts):
@@ -372,21 +372,10 @@ def s06():  # That's still enough to stretch from New York to Sydney.
         pin.data.materials.append(m)
         pin.parent = e
         key_visible([pin], [(wf(w), F1 + 1)])
-    # spin the globe from facing New York to facing Sydney while the arc draws
-    face_ny = math.atan2(ny.y, ny.x)
-    face_syd = math.atan2(syd.y, syd.x)
-    def face(a):  # rotate so longitude direction a points at the camera (-Y)
-        return -math.pi / 2 - a
-    e.rotation_euler.z = face(face_ny)
-    e.keyframe_insert("rotation_euler", index=2, frame=F0)
-    e.keyframe_insert("rotation_euler", index=2, frame=wf("New"))
-    target = face(face_syd)
-    while target > e.rotation_euler.z:
-        target -= 2 * math.pi
-    e.rotation_euler.z = target
-    e.keyframe_insert("rotation_euler", index=2, frame=wf("Sydney", end=True))
+    mid = (ny + syd).normalized()
+    side = mid.cross(Vector((0, 0, 1))).normalized()
     cam = camera("Cam", lens=35)
-    cam_keys(cam, [(F0, (0, -3.6, 0.2), (0, 0, 0), 35), (F1, (0, -4.6, 0.0), (0, 0, -0.1), 35)])
+    cam_keys(cam, [(F0, tuple(mid * 4.2 + side * 0.3), (0, 0, 0), 35), (F1, tuple(mid * 4.9), (0, 0, 0), 35)])
 
 
 def s07():  # And almost all of it is capillaries, tubes so thin your blood cells have to squeeze through in single file.
@@ -416,7 +405,7 @@ def s07():  # And almost all of it is capillaries, tubes so thin your blood cell
     cap.data.materials[0] = vm
     cap.location = (0, -0.2, 0)
     # red cells in single file, squeezing (flattening) as they pass the narrow point
-    cm = mat("RBC", (0.75, 0.03, 0.04), rough=0.3)
+    cm = mat("RBC", (0.85, 0.05, 0.05), rough=0.3, emit=(1.0, 0.15, 0.1), strength=1.5)
     cm.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.3
     for k in range(14):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.04, segments=32, ring_count=16)
