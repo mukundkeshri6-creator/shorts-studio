@@ -13,7 +13,7 @@ import urllib.request
 
 CACHE = os.path.expanduser(os.environ.get("PH_CACHE", "~/phcache"))
 API = "https://api.polyhaven.com"
-UA = {"User-Agent": "shorts-studio-renderer/1.0"}
+UA = {"User-Agent": "shorts-studio-renderer/1.0 (educational video project)"}
 
 # everything the shot scripts use: (kind, id, resolution). Add new ones here so CI prefetches them once.
 ASSETS = [

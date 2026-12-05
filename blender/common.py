@@ -82,12 +82,14 @@ def pick(subdir, keywords, ext="mhclo"):
     return None
 
 
-def build_hero(outfit="male casualsuit02", rig_type="default"):
+def build_hero(outfit="male casualsuit02", rig_type="default", macros=None):
     """rig_type="mixamo" gives Mixamo bone names, so library.mixamo_drive() can play mocap clips on him."""
     """The hero: young man, short hair, casual clothes. Returns (basemesh, rig)."""
     human = HumanService.create_human()
-    for k, v in {"gender": 1.0, "age": 0.5, "muscle": 0.6, "weight": 0.5, "height": 0.55,
-                 "african": 0.15, "asian": 0.15, "caucasian": 0.7}.items():
+    mac = {"gender": 1.0, "age": 0.5, "muscle": 0.6, "weight": 0.5, "height": 0.55,
+           "african": 0.15, "asian": 0.15, "caucasian": 0.7}
+    mac.update(macros or {})
+    for k, v in mac.items():
         try:
             Props.set_value(k, v, entity_reference=human)
         except Exception as e:

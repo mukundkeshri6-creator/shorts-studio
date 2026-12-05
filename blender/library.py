@@ -147,6 +147,17 @@ def fit_to(objs, center=(0, 0, 0), size=1.0):
     return root
 
 
+# ------------------------------------------------------------------ Earth (NASA Blue Marble, public domain)
+EARTH_URL = "https://upload.wikimedia.org/wikipedia/commons/c/cd/Land_ocean_ice_2048.jpg"
+
+
+def earth_map():
+    path = os.path.join(CACHE, "earth", "land_ocean_ice_2048.jpg")
+    if not os.path.exists(path):
+        _get(EARTH_URL, path)
+    return path
+
+
 # ------------------------------------------------------------------ Mixamo
 MIXAMO_DIRS = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "mixamo"),
                os.path.expanduser("~/mixamo")]
@@ -223,6 +234,7 @@ if __name__ == "__main__":
             print("[ambientcg]", a, sorted(acg_download(a)))
         for s in ANATOMY_SYSTEMS:
             print("[anatomy]", s, anatomy_download(s))
+        print("[earth]", earth_map())
     elif argv and argv[0] == "catalog":
         import bpy
         out = open(argv[1] if len(argv) > 1 else "catalog.txt", "w", encoding="utf-8")
