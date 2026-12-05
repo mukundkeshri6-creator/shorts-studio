@@ -489,18 +489,26 @@ def s06():  # That's still enough to stretch from New York to Sydney.
         pin.data.materials.append(m)
         pin.parent = e
         key_visible([pin], [(wf(w), F1 + 1)])
-    mid = (ny + syd).normalized()
-    side = mid.cross(Vector((0, 0, 1))).normalized()
+    # the camera flies along with the line: starts over New York, ends over Sydney
     cam = camera("Cam", lens=35)
-    cam_keys(cam, [(F0, tuple(mid * 4.2 + side * 0.3), (0, 0, 0), 35), (F1, tuple(mid * 4.9), (0, 0, 0), 35)])
+    fN, fS = wf("New"), wf("Sydney", end=True)
+    keys = [(F0, tuple(ny.normalized() * 3.4), tuple(ny * 0.2), 35)]
+    for k in range(1, 5):
+        t = k / 4
+        d = ny.normalized().slerp(syd.normalized(), t)
+        keys.append((int(fN + (fS - fN) * t), tuple(d * (3.4 + 0.9 * math.sin(math.pi * t))), tuple(d * 0.2), 35))
+    keys.append((F1, tuple(syd.normalized() * 3.6), tuple(syd * 0.2), 35))
+    keys = sorted({k[0]: k for k in keys}.values())
+    cam_keys(cam, keys)
     for p, w, txt in ((ny, "New", "NEW YORK"), (syd, "Sydney", "SYDNEY")):
-        t = text3d(txt, p * 1.22, cam, size=0.16, color=(1.0, 0.92, 0.4))
+        t = text3d(txt, p * 1.12, cam, size=0.11, color=(1.0, 0.92, 0.4))
         t.parent = e
         key_visible([t], [(wf(w), F1 + 1)])
-    bpy.ops.object.light_add(type="SUN")
-    sun = bpy.context.object
-    sun.data.energy = 3.5
-    sun.rotation_euler = (-(mid + side * 0.5)).to_track_quat("-Z", "Y").to_euler()  # light the side we look at
+    for d in (ny, syd, (ny + syd).normalized()):  # daylight on both cities and the ocean between
+        bpy.ops.object.light_add(type="SUN")
+        sun = bpy.context.object
+        sun.data.energy = 1.6
+        sun.rotation_euler = (-d.normalized()).to_track_quat("-Z", "Y").to_euler()
 
 
 def s07():  # And almost all of it is capillaries, tubes so thin your blood cells have to squeeze through in single file.
@@ -535,7 +543,7 @@ def s07():  # And almost all of it is capillaries, tubes so thin your blood cell
     for k in range(16):
         c = red_cell(0.042, f"RBC{k}")
         c.data.materials.append(cm)
-        c.rotation_euler = (math.radians(90), 0, 0)  # disc faces along the tube
+        c.rotation_euler = (0, math.radians(90), 0)  # disc face turned to the camera
         y0 = -2.3 + k * 0.12
         c.location = (0, y0, 0)
         c.keyframe_insert("location", frame=F0)
@@ -545,7 +553,7 @@ def s07():  # And almost all of it is capillaries, tubes so thin your blood cell
         c.scale = (0.8, 1.25, 0.8)  # squeezed and stretched through the narrow tube
         c.keyframe_insert("scale", frame=min(F1, fsq + 8))
         c.keyframe_insert("rotation_euler", frame=fsq)
-        c.rotation_euler = (math.radians(90), math.radians(35), 0)  # tip as they squeeze
+        c.rotation_euler = (math.radians(25), math.radians(90), 0)  # tip as they squeeze
         c.keyframe_insert("rotation_euler", frame=min(F1, fsq + 8))
         linear(c)
     bpy.ops.object.light_add(type="POINT", location=(0.3, -1.0, 0.4))
@@ -556,9 +564,9 @@ def s07():  # And almost all of it is capillaries, tubes so thin your blood cell
     cam.data.clip_start = 0.005
     cam_keys(cam, [(F0, (0.6, -1.0, 1.6), (0, 1.2, 0), 30),
                    (fcap, (0.3, -1.6, 0.6), (0, -0.5, 0), 30),
-                   (fthin, (0.16, -1.5, 0.1), (0, -1.0, 0), 40),
-                   (fsq, (0.13, -1.25, 0.05), (0, -0.9, 0), 45),
-                   (F1, (0.12, -0.95, 0.04), (0, -0.6, 0), 45)])
+                   (fthin, (0.55, -1.45, 0.12), (0, -1.05, 0), 40),
+                   (fsq, (0.42, -1.2, 0.08), (0, -0.95, 0), 42),
+                   (F1, (0.38, -0.95, 0.06), (0, -0.7, 0), 42)])
 
 
 def s08():  # Your heart pushes blood through this entire network about once a minute while you rest.
