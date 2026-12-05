@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from common import *  # noqa: E402,F403
 from common import _fcurves  # noqa: E402
-from library import anatomy, earth_map, fit_to  # noqa: E402
+from library import anatomy, earth_map, fit_to, mixamo_drive, mixamo_file  # noqa: E402
 from mathutils import Matrix  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -179,6 +179,118 @@ def grow(ob, f0, f1, a=0.0, b=1.0):
     ob.data.keyframe_insert("bevel_factor_end", frame=max(f0 + 1, f1))
 
 
+def person(clip="Idle", macros=None, x=0.0, speed=1.0, xray=None):
+    """MakeHuman person on the Mixamo skeleton, playing a real motion-capture clip for the whole shot."""
+    human, rig = build_hero(rig_type="mixamo", macros=macros)
+    root = human.parent or human
+    root.location.x = x
+    if xray is not None:
+        make_xray(human, xray)
+    if clip and mixamo_file(clip):
+        mixamo_drive(rig, clip, start=F0, speed=speed, in_place=True, until=F1 + 2)
+    return human, rig
+
+
+def make_xray(human, strength):
+    root = human.parent or human
+    m = bpy.data.materials.new("Xray")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.remove(nt.nodes["Principled BSDF"])
+    lw, em, tr, mx, mul = (nt.nodes.new(t) for t in ("ShaderNodeLayerWeight", "ShaderNodeEmission",
+                                                       "ShaderNodeBsdfTransparent", "ShaderNodeMixShader",
+                                                       "ShaderNodeMath"))
+    lw.inputs["Blend"].default_value = 0.35
+    em.inputs["Color"].default_value = (0.55, 0.8, 1.0, 1)
+    mul.operation = "MULTIPLY"
+    mul.inputs[1].default_value = strength
+    nt.links.new(lw.outputs["Facing"], mul.inputs[0])
+    nt.links.new(mul.outputs[0], mx.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    for o in [root] + list(root.children_recursive):
+        if o.type == "MESH":
+            if any(k in o.name.lower() for k in ("eye", "brow", "lash", "teeth", "tongue")):
+                o.hide_render = True
+                continue
+            o.data.materials.clear()
+            o.data.materials.append(m)
+
+
+def capillary_trees(seeds, material, depth=4, seed=3, length=0.07, radius=0.0035):
+    """Real-looking capillary beds: each seed point sprouts a branching tree of ever thinner vessels."""
+    rnd = random.Random(seed)
+    curves = []
+
+    def branch(p, d, lvl, r):
+        if lvl > depth:
+            return
+        pts, cur, dirv = [p], p.copy(), d.copy()
+        for _ in range(4):
+            dirv = (dirv + Vector((rnd.uniform(-0.4, 0.4), rnd.uniform(-0.15, 0.15), rnd.uniform(-0.4, 0.4)))).normalized()
+            cur = cur + dirv * (length * (0.75 ** lvl) / 4)
+            pts.append(cur.copy())
+        cu = bpy.data.curves.new("Cap", "CURVE")
+        cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", r, 2
+        sp = cu.splines.new("POLY")
+        sp.points.add(len(pts) - 1)
+        for q, pt in zip(sp.points, pts):
+            q.co = (*pt, 1)
+        ob = bpy.data.objects.new("Cap", cu)
+        scene.collection.objects.link(ob)
+        ob.data.materials.append(material)
+        curves.append(ob)
+        for _ in range(2):
+            rot = Matrix.Rotation(rnd.choice((-1, 1)) * rnd.uniform(0.4, 0.9), 3, "Y")
+            branch(cur, rot @ dirv, lvl + 1, r * 0.72)
+
+    for p, d in seeds:
+        branch(p, d, 0, radius)
+    return curves
+
+
+def red_cell(radius=0.04, name="RBC"):
+    """A proper red blood cell: the biconcave 'donut' disc (Evans-Fung shape)."""
+    prof = []
+    for i in range(25):
+        r = i / 24
+        z = 0.5 * math.sqrt(max(0.0, 1 - r * r)) * (0.207 + 2.003 * r * r - 1.123 * r ** 4)
+        prof.append((r * radius, z * radius))
+    ring = [(r, z) for r, z in prof] + [(r, -z) for r, z in reversed(prof)]
+    verts, faces, segs, m = [], [], 48, len(ring)
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        for r, z in ring:
+            verts.append((r * math.cos(a), r * math.sin(a), z))
+    for i in range(segs):
+        j = (i + 1) % segs
+        for k in range(m - 1):
+            faces.append((i * m + k, j * m + k, j * m + k + 1, i * m + k + 1))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    for p in me.polygons:
+        p.use_smooth = True
+    ob = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(ob)
+    ob.modifiers.new("Smooth", "SUBSURF").levels = 1
+    return ob
+
+
+def text3d(body, loc, cam, size=0.12, color=(1, 1, 1)):
+    cu = bpy.data.curves.new("T", "FONT")
+    cu.body, cu.size, cu.align_x, cu.align_y = body, size, "CENTER", "CENTER"
+    cu.extrude = size * 0.08
+    ob = bpy.data.objects.new("T", cu)
+    scene.collection.objects.link(ob)
+    ob.location = loc
+    ob.data.materials.append(mat("TM", color, emit=color, strength=6))
+    c = ob.constraints.new("TRACK_TO")
+    c.target, c.track_axis, c.up_axis = cam, "TRACK_Z", "UP_Y"
+    return ob
+
+
 def hero_xray(strength=0.6, macros=None):
     human, rig = build_hero(macros=macros)
     root = human.parent or human
@@ -252,7 +364,7 @@ def cam_keys(cam, keys):
 # ------------------------------------------------------------------ shots
 def s01():  # If you pulled every blood vessel out of your body and laid them end to end,
     blue_studio()
-    human, rig = hero_xray(0.7)
+    human, rig = person("Idle", xray=0.7)
     root, objs, m = vessels(3.0)
     fp, fl = wf("pulled"), wf("laid")
     root.keyframe_insert("location", frame=fp)
@@ -263,9 +375,10 @@ def s01():  # If you pulled every blood vessel out of your body and laid them en
     line = tube([Vector((0.9, -0.2, 1.1)) + Vector((x * 0.25, 0, 0)) for x in range(80)], 0.012, "Line")
     grow(line, fl, wf("end", 1, end=True))
     cam = camera("Cam", lens=30)
-    cam_keys(cam, [(F0, (0.3, -4.4, 1.0), (0.2, 0, 0.95), 30),
-                   (fl, (0.9, -4.6, 1.05), (0.6, 0, 1.0), 30),
-                   (F1, (2.0, -5.2, 1.1), (1.8, 0, 1.05), 30)])
+    cam_keys(cam, [(F0, (0.15, -1.1, 1.35), (0.0, 0, 1.3), 30),          # close on the chest
+                   (fp + 3, (0.4, -4.2, 1.05), (0.4, 0, 1.0), 30),       # yank back as they come out
+                   (fl, (0.9, -4.6, 1.05), (0.7, 0, 1.0), 30),
+                   (F1, (2.4, -5.0, 1.1), (2.2, 0, 1.05), 30)])         # race along the line
 
 
 def earth_scene(turns_grow=None, cam_dist=5.6):
@@ -283,6 +396,10 @@ def earth_scene(turns_grow=None, cam_dist=5.6):
 
 def s02():  # you've probably heard they'd wrap around the Earth two and a half times.
     e, cam = earth_scene()
+    cam.animation_data_clear()
+    cam.data.animation_data_clear()
+    cam_keys(cam, [(F0, (0, -1.8, 0.2), (0, 0, 0.1), 35), (wf("wrap"), (0, -2.4, 0.3), (0, 0, 0.05), 35),
+                   (F1, (0.4, -6.2, 0.6), (0, 0, 0), 35)])
     h = tube(helix(2.5), 0.018, "Wrap")
     grow(h, wf("wrap"), wf("times", end=True))
 
@@ -303,51 +420,51 @@ def s03():  # But that number is a mistake from nineteen twenty-nine.
 
 def s04():  # A scientist estimated it using a body with fifty kilos of pure muscle, packed with far more capillaries...
     blue_studio()
-    normal, nrig = build_hero()
-    nroot = normal.parent or normal
-    nroot.location.x = -0.55
-    arms_relaxed(nrig)
-    big, brig = build_hero(macros={"muscle": 1.0, "weight": 1.0, "height": 0.8})
+    normal, nrig = person("Thinking", x=-0.55, xray=0.5)
+    big, brig = person("Idle", macros={"muscle": 1.0, "weight": 1.0, "height": 0.8}, x=0.6, xray=0.5)
     broot = big.parent or big
-    broot.location.x = 0.6
-    arms_relaxed(brig)
     fb = wf("body")
     broot.scale = (0.001, 0.001, 0.001)
     broot.keyframe_insert("scale", frame=fb - 1)
-    for df, s in ((3, 1.32), (6, 1.22)):
-        broot.scale = (s, s, s)
+    for df, sc in ((3, 1.32), (6, 1.22)):
+        broot.scale = (sc, sc, sc)
         broot.keyframe_insert("scale", frame=fb + df)
-    # capillary web over the big body, appearing on "capillaries"
+    # sparse vessels in the normal man, then dense capillary beds lighting up in the big one
+    vroot, vobjs, vm = vessels(2.0)
+    vroot.location.x = -0.55
     fc = wf("capillaries")
-    rnd = random.Random(4)
-    m = mat("Cap", RED, emit=RED, strength=0.0)
-    for k in range(70):
-        x, z = 0.6 + rnd.uniform(-0.35, 0.35), rnd.uniform(0.3, 2.0)
-        pts, cur = [], Vector((x, -0.25, z))
-        for _ in range(6):
-            cur = cur + Vector((rnd.uniform(-0.06, 0.06), 0, rnd.uniform(-0.06, 0.06)))
-            pts.append(cur.copy())
-        cu = bpy.data.curves.new(f"C{k}", "CURVE")
-        cu.dimensions, cu.bevel_depth = "3D", 0.0022
-        sp = cu.splines.new("POLY")
-        sp.points.add(len(pts) - 1)
-        for p, pt in zip(sp.points, pts):
-            p.co = (*pt, 1)
-        ob = bpy.data.objects.new(f"C{k}", cu)
-        scene.collection.objects.link(ob)
-        ob.data.materials.append(m)
-    key_value(m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], "default_value",
-              [(F0, 0.0), (fc - 1, 0.0), (fc + 4, 6.0)], idblock=m.node_tree, interp="LINEAR")
+    capm = mat("CapBed", RED, emit=RED, strength=0.0)
+    rnd = random.Random(7)
+    seeds = []
+    for _ in range(46):  # spread over chest, arms and legs of the big man (scaled 1.22)
+        part = rnd.random()
+        if part < 0.4:
+            p = Vector((0.6 + rnd.uniform(-0.22, 0.22), -0.16, rnd.uniform(1.0, 1.6) * 1.22 / 1.0 * 0.82))
+        elif part < 0.7:
+            side = rnd.choice((-1, 1))
+            p = Vector((0.6 + side * rnd.uniform(0.28, 0.5), -0.1, rnd.uniform(0.95, 1.45) * 0.95))
+        else:
+            side = rnd.choice((-1, 1))
+            p = Vector((0.6 + side * rnd.uniform(0.05, 0.18), -0.14, rnd.uniform(0.25, 0.9) * 1.1))
+        seeds.append((p, Vector((rnd.uniform(-1, 1), 0, rnd.uniform(-1, 1))).normalized()))
+    capillary_trees(seeds, capm, depth=4, length=0.11, radius=0.004)
+    key_value(capm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], "default_value",
+              [(F0, 0.0), (fc - 1, 0.0), (fc + 6, 7.0)], idblock=capm.node_tree, interp="LINEAR")
     fr = wf("real")
     cam = camera("Cam", lens=30)
-    cam_keys(cam, [(F0, (0.0, -4.8, 1.1), (0.0, 0, 1.0), 30),
-                   (fc, (0.6, -3.6, 1.15), (0.6, 0, 1.05), 30),
-                   (fr, (0.0, -4.6, 1.1), (0.0, 0, 1.0), 30),
-                   (F1, (-0.4, -4.0, 1.1), (-0.5, 0, 1.0), 30)])
+    cam_keys(cam, [(F0, (-0.4, -3.4, 1.2), (-0.5, 0, 1.1), 30),
+                   (fb, (0.1, -5.0, 1.15), (0.05, 0, 1.05), 30),           # snap wide as the giant appears
+                   (fc + 4, (0.6, -2.6, 1.2), (0.6, 0, 1.1), 32),          # push into his capillaries
+                   (fr, (0.0, -4.8, 1.1), (0.0, 0, 1.0), 30),
+                   (F1, (-0.5, -3.6, 1.1), (-0.55, 0, 1.05), 30)])         # back to the real person
 
 
 def s05():  # Newer estimates say the real number is closer to nine to nineteen thousand kilometers.
     e, cam = earth_scene()
+    cam.animation_data_clear()
+    cam.data.animation_data_clear()
+    cam_keys(cam, [(F0, (0, -6.0, 0.5), (0, 0, 0), 35), (wf("nine"), (0, -5.6, 0.4), (0, 0, 0), 35),
+                   (F1, (0, -3.0, 0.0), (0, 0, -0.1), 35)])
     h = tube(helix(0.38, height=0.2), 0.02, "Wrap")
     grow(h, wf("nine"), wf("kilometers", end=True))
 
@@ -360,14 +477,14 @@ def s06():  # That's still enough to stretch from New York to Sydney.
     for i in range(121):
         t = i / 120
         p = ny.slerp(syd, t) if hasattr(ny, "slerp") else (ny.lerp(syd, t)).normalized()
-        p = p.normalized() * (1.0 + 0.25 * math.sin(math.pi * t))
+        p = p.normalized() * (1.0 + 0.45 * math.sin(math.pi * t))
         pts.append(p)
     arc = tube(pts, 0.012, "Arc")
     arc.parent = e
     grow(arc, wf("New"), wf("Sydney", end=True))
     m = mat("Pin", (1, 1, 1), emit=(1, 0.9, 0.3), strength=12)
     for p, w in ((ny, "New"), (syd, "Sydney")):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, location=p * 1.005)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.05, location=p * 1.01)
         pin = bpy.context.object
         pin.data.materials.append(m)
         pin.parent = e
@@ -376,6 +493,10 @@ def s06():  # That's still enough to stretch from New York to Sydney.
     side = mid.cross(Vector((0, 0, 1))).normalized()
     cam = camera("Cam", lens=35)
     cam_keys(cam, [(F0, tuple(mid * 4.2 + side * 0.3), (0, 0, 0), 35), (F1, tuple(mid * 4.9), (0, 0, 0), 35)])
+    for p, w, txt in ((ny, "New", "NEW YORK"), (syd, "Sydney", "SYDNEY")):
+        t = text3d(txt, p * 1.22, cam, size=0.16, color=(1.0, 0.92, 0.4))
+        t.parent = e
+        key_visible([t], [(wf(w), F1 + 1)])
     bpy.ops.object.light_add(type="SUN")
     sun = bpy.context.object
     sun.data.energy = 3.5
@@ -409,22 +530,23 @@ def s07():  # And almost all of it is capillaries, tubes so thin your blood cell
     cap.data.materials[0] = vm
     cap.location = (0, -0.2, 0)
     # red cells in single file, squeezing (flattening) as they pass the narrow point
-    cm = mat("RBC", (0.85, 0.05, 0.05), rough=0.3, emit=(1.0, 0.15, 0.1), strength=1.5)
+    cm = mat("RBC", (0.85, 0.05, 0.05), rough=0.3, emit=(1.0, 0.15, 0.1), strength=1.2)
     cm.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.3
-    for k in range(14):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.04, segments=32, ring_count=16)
-        c = bpy.context.object
-        bpy.ops.object.shade_smooth()
+    for k in range(16):
+        c = red_cell(0.042, f"RBC{k}")
         c.data.materials.append(cm)
-        c.scale = (1, 0.4, 1)
-        y0 = -2.2 + k * 0.13
+        c.rotation_euler = (math.radians(90), 0, 0)  # disc faces along the tube
+        y0 = -2.3 + k * 0.12
         c.location = (0, y0, 0)
         c.keyframe_insert("location", frame=F0)
-        c.location = (0, y0 + 1.2, 0)
+        c.location = (0, y0 + 1.3, 0)
         c.keyframe_insert("location", frame=F1)
         c.keyframe_insert("scale", frame=fsq)
-        c.scale = (0.75, 0.55, 0.75)  # squeezed
+        c.scale = (0.8, 1.25, 0.8)  # squeezed and stretched through the narrow tube
         c.keyframe_insert("scale", frame=min(F1, fsq + 8))
+        c.keyframe_insert("rotation_euler", frame=fsq)
+        c.rotation_euler = (math.radians(90), math.radians(35), 0)  # tip as they squeeze
+        c.keyframe_insert("rotation_euler", frame=min(F1, fsq + 8))
         linear(c)
     bpy.ops.object.light_add(type="POINT", location=(0.3, -1.0, 0.4))
     bpy.context.object.data.energy = 25
@@ -434,8 +556,9 @@ def s07():  # And almost all of it is capillaries, tubes so thin your blood cell
     cam.data.clip_start = 0.005
     cam_keys(cam, [(F0, (0.6, -1.0, 1.6), (0, 1.2, 0), 30),
                    (fcap, (0.3, -1.6, 0.6), (0, -0.5, 0), 30),
-                   (fthin, (0.12, -1.3, 0.12), (0, -0.4, 0), 35),
-                   (F1, (0.09, -0.9, 0.06), (0, -0.3, 0), 40)])
+                   (fthin, (0.16, -1.5, 0.1), (0, -1.0, 0), 40),
+                   (fsq, (0.13, -1.25, 0.05), (0, -0.9, 0), 45),
+                   (F1, (0.12, -0.95, 0.04), (0, -0.6, 0), 45)])
 
 
 def s08():  # Your heart pushes blood through this entire network about once a minute while you rest.
@@ -465,12 +588,13 @@ def s08():  # Your heart pushes blood through this entire network about once a m
 
 def s09():  # And it never stops. Not once. For your entire life.
     blue_studio()
-    human, rig = hero_xray(0.55)
+    human, rig = person("Idle", xray=0.55)
     root, objs, m = vessels(2.0)
     beats = list(range(F0 + 4, F1, 19))
     pulse(m, beats, 1.2, 7.0)
     cam = camera("Cam", lens=30)
-    cam_keys(cam, [(F0, (0.2, -3.0, 1.2), (0, 0, 1.15), 30), (F1, (0.0, -5.2, 1.0), (0, 0, 0.95), 30)])
+    cam_keys(cam, [(F0, (0.12, -1.0, 1.35), (0, 0, 1.32), 35), (wf("Not"), (0.2, -2.6, 1.2), (0, 0, 1.15), 30),
+                   (F1, (0.0, -5.4, 1.0), (0, 0, 0.95), 30)])
 
 
 SHOTS = {i: globals()[f"s{i:02d}"] for i in range(1, 10)}

@@ -182,7 +182,7 @@ def mixamo_file(name):
     return best
 
 
-def mixamo_drive(rig, name, start=1, speed=1.0, in_place=False):
+def mixamo_drive(rig, name, start=1, speed=1.0, in_place=False, until=None):
     """Plays a Mixamo animation (FBX, 'Without Skin') on an MPFB human built with the 'mixamo' rig.
     The clip's own armature is hidden and the hero's bones copy it. Returns (source_rig, last_frame) or None."""
     import bpy
@@ -203,12 +203,15 @@ def mixamo_drive(rig, name, start=1, speed=1.0, in_place=False):
     src.hide_viewport = True
     src.location = rig.location.copy()  # keep the FBX import's own scale (Mixamo files are in cm)
     src.rotation_euler.z += rig.rotation_euler.z
+    src.scale = [a * b for a, b in zip(src.scale, rig.scale)]
     act = src.animation_data.action if src.animation_data else None
     f0, f1 = (int(act.frame_range[0]), int(act.frame_range[1])) if act else (1, 1)
     if act:  # retime: clip frame f0 -> scene frame `start`
         strip_track = src.animation_data.nla_tracks.new()
         strip = strip_track.strips.new(name, start, act)
         strip.scale = 1.0 / speed
+        if until:  # loop the clip until this scene frame
+            strip.repeat = max(1.0, (until - start) / max(1.0, (f1 - f0) / speed))
         src.animation_data.action = None
     prefix = lambda n: n.split(":")[-1]  # noqa: E731
     src_bones = {prefix(b.name): b.name for b in src.pose.bones}
