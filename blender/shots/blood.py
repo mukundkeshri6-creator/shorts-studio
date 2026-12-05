@@ -477,7 +477,7 @@ def s06():  # That's still enough to stretch from New York to Sydney.
     for i in range(121):
         t = i / 120
         p = ny.slerp(syd, t) if hasattr(ny, "slerp") else (ny.lerp(syd, t)).normalized()
-        p = p.normalized() * (1.0 + 0.45 * math.sin(math.pi * t))
+        p = p.normalized() * (1.0 + 0.1 * math.sin(math.pi * t))
         pts.append(p)
     arc = tube(pts, 0.012, "Arc")
     arc.parent = e
@@ -492,12 +492,12 @@ def s06():  # That's still enough to stretch from New York to Sydney.
     # the camera flies along with the line: starts over New York, ends over Sydney
     cam = camera("Cam", lens=35)
     fN, fS = wf("New"), wf("Sydney", end=True)
-    keys = [(F0, tuple(ny.normalized() * 3.4), tuple(ny * 0.2), 35)]
+    keys = [(F0, tuple(ny.normalized() * 3.9), tuple(ny * 0.2), 35)]
     for k in range(1, 5):
         t = k / 4
         d = ny.normalized().slerp(syd.normalized(), t)
-        keys.append((int(fN + (fS - fN) * t), tuple(d * (3.4 + 0.9 * math.sin(math.pi * t))), tuple(d * 0.2), 35))
-    keys.append((F1, tuple(syd.normalized() * 3.6), tuple(syd * 0.2), 35))
+        keys.append((int(fN + (fS - fN) * t), tuple(d * (3.9 + 1.2 * math.sin(math.pi * t))), tuple(d * 0.2), 35))
+    keys.append((F1, tuple(syd.normalized() * 4.1), tuple(syd * 0.2), 35))
     keys = sorted({k[0]: k for k in keys}.values())
     cam_keys(cam, keys)
     for p, w, txt in ((ny, "New", "NEW YORK"), (syd, "Sydney", "SYDNEY")):
