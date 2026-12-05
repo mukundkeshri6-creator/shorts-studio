@@ -7,31 +7,202 @@
   "music_volume": 0.1,
   "scenes": [
     {
-      "narration": "If you pulled every blood vessel out of your body and laid them end to end,"
+      "narration": "If you pulled every blood vessel out of your body and laid them end to end,",
+      "cards": [],
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh.wav",
+          "t": 0.3,
+          "vol": 0.4
+        }
+      ]
     },
     {
-      "narration": "you've probably heard they'd wrap around the Earth two and a half times."
+      "narration": "you've probably heard they'd wrap around the Earth two and a half times.",
+      "cards": [
+        {
+          "title": "100,000 km?",
+          "sub": "the famous number",
+          "word": "two",
+          "pos": [
+            0.5,
+            0.14
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh.wav",
+          "frac": 0.3,
+          "vol": 0.5
+        }
+      ]
     },
     {
-      "narration": "But that number is a mistake from nineteen twenty-nine."
+      "narration": "But that number is a mistake from nineteen twenty-nine.",
+      "cards": [
+        {
+          "style": "timer",
+          "title": "1929",
+          "word": "nineteen"
+        },
+        {
+          "style": "stamp",
+          "title": "Mistake",
+          "word": "mistake",
+          "dur": 1.3,
+          "pos": [
+            0.5,
+            0.42
+          ],
+          "color": [
+            255,
+            80,
+            70
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh_down.wav",
+          "frac": 0.35,
+          "vol": 0.7
+        },
+        {
+          "file": "assets/sfx/thud.wav",
+          "frac": 0.45,
+          "vol": 0.6
+        }
+      ]
     },
     {
-      "narration": "A scientist estimated it using a body with fifty kilos of pure muscle, packed with far more capillaries than real people have."
+      "narration": "A scientist estimated it using a body with fifty kilos of pure muscle, packed with far more capillaries than real people have.",
+      "cards": [
+        {
+          "title": "50 kg of muscle",
+          "sub": "the 1929 estimate",
+          "word": "fifty",
+          "pos": [
+            0.5,
+            0.13
+          ],
+          "point": [
+            0.62,
+            0.45
+          ]
+        },
+        {
+          "title": "2,000 capillaries",
+          "sub": "per square millimeter",
+          "word": "capillaries",
+          "pos": [
+            0.5,
+            0.13
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "file": "assets/sfx/thud.wav",
+          "frac": 0.3,
+          "vol": 0.5
+        }
+      ]
     },
     {
-      "narration": "Newer estimates say the real number is closer to nine to nineteen thousand kilometers."
+      "narration": "Newer estimates say the real number is closer to nine to nineteen thousand kilometers.",
+      "cards": [
+        {
+          "title": "9,000-19,000 km",
+          "sub": "newer estimate",
+          "word": "nine",
+          "pos": [
+            0.5,
+            0.14
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh.wav",
+          "frac": 0.4,
+          "vol": 0.4
+        }
+      ]
     },
     {
-      "narration": "That's still enough to stretch from New York to Sydney."
+      "narration": "That's still enough to stretch from New York to Sydney.",
+      "cards": [
+        {
+          "title": "New York to Sydney",
+          "sub": "about 16,000 km",
+          "word": "Sydney",
+          "pos": [
+            0.5,
+            0.14
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh.wav",
+          "t": 0.2,
+          "vol": 0.4
+        }
+      ]
     },
     {
-      "narration": "And almost all of it is capillaries, tubes so thin your blood cells have to squeeze through in single file."
+      "narration": "And almost all of it is capillaries, tubes so thin your blood cells have to squeeze through in single file.",
+      "cards": [
+        {
+          "title": "Single file",
+          "sub": "one blood cell at a time",
+          "word": "single",
+          "pos": [
+            0.5,
+            0.14
+          ],
+          "point": [
+            0.5,
+            0.47
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "file": "assets/sfx/whoosh_down.wav",
+          "t": 0.0,
+          "vol": 0.5
+        }
+      ]
     },
     {
-      "narration": "Your heart pushes blood through this entire network about once a minute while you rest."
+      "narration": "Your heart pushes blood through this entire network about once a minute while you rest.",
+      "cards": [
+        {
+          "style": "timer",
+          "title": "~1 minute",
+          "word": "once"
+        }
+      ],
+      "sfx": [
+        {
+          "file": "assets/sfx/heartbeat_stop.wav",
+          "t": 0.0,
+          "vol": 0.5
+        }
+      ]
     },
     {
-      "narration": "And it never stops. Not once. For your entire life."
+      "narration": "And it never stops. Not once. For your entire life.",
+      "cards": [],
+      "sfx": [
+        {
+          "file": "assets/sfx/chime.wav",
+          "frac": 0.6,
+          "vol": 0.35
+        }
+      ]
     }
   ]
 }
